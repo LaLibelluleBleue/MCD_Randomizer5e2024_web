@@ -64,7 +64,7 @@ atexit.register(_pause)
 atexit.register(_writelog)   # runs first: the log is saved before the "Press Enter" prompt
 
 APP = "Randomizer5e2024"
-VERSION = "1.4.1"
+VERSION = "1.5"
 IMMORTAL_SCALE = 1000   # years used to scale ages of species whose lifespan is "immortal" (display only; they never die of old age)
 
 here = pathlib.Path(__file__).resolve().parent
@@ -72,7 +72,7 @@ data = here / "data"
 
 # Data files that older folders may lack: they are created with default values the first time you build.
 DEFAULT_FILES = {
-    "odds.csv": (["key", "same_species_pct", "note"], [["Friend", 60, "chance (in %) that this kind of person is the same species as the character; otherwise a different species is drawn from the species table"], ["Enemy", 50, ""], ["Important contact", 40, ""], ["Mentor", 50, ""]]),
+    "odds.csv": (["key", "same_species_pct", "note"], [["Friend", 60, "chance (in %) that this kind of person is the same species as the character; otherwise a different species is drawn from the species table"], ["Enemy", 50, ""], ["Important contact", 40, ""], ["Mentor", 50, ""], ["Adoption", 50, "chance that an adoptive family is the same species as the character"]]),
     "parentage.csv": (["species", "parent_a", "parent_b", "weight", "note"], [["Aasimar", "Aasimar", "Aasimar", 50, "weights are relative"], ["Aasimar", "Aasimar", "Human", 48, ""], ["Aasimar", "Human", "Human", 2, ""], ["Tiefling", "Tiefling", "Tiefling", 50, ""], ["Tiefling", "Tiefling", "Human", 48, ""], ["Tiefling", "Human", "Human", 2, ""], ["Khoravar", "Human", "Elf", 40, ""], ["Khoravar", "Khoravar", "Human", 30, ""], ["Khoravar", "Khoravar", "Elf", 30, ""], ["Kalashtar", "Kalashtar", "Kalashtar", 60, ""], ["Kalashtar", "Kalashtar", "Human", 40, ""]]),
     "offspring.csv": (["parent_a", "parent_b", "child", "weight", "note"], [["Human", "Elf", "Khoravar", 100, "a couple with no row has a child of their own species (same species) or none (different species)"], ["Khoravar", "Human", "Khoravar", 50, ""], ["Khoravar", "Human", "Human", 50, ""], ["Khoravar", "Elf", "Khoravar", 50, ""], ["Khoravar", "Elf", "Elf", 50, ""], ["Aasimar", "Human", "Aasimar", 50, ""], ["Aasimar", "Human", "Human", 50, ""], ["Tiefling", "Human", "Tiefling", 50, ""], ["Tiefling", "Human", "Human", 50, ""], ["Kalashtar", "Human", "Kalashtar", 50, ""], ["Kalashtar", "Human", "Human", 50, ""]]),
 }
@@ -296,7 +296,7 @@ for _p in sorted(data.glob("*.csv")):
     if _p.name not in _expected and _p not in data.glob("names*.csv"):
         rep("  NOT USED: %s (the build only reads the files listed above)" % _p.name)
 rep("Playable species: %d | NPC-only species: %s" % (len(sp_names), ", ".join(sorted(npc_only)) or "none"))
-_okeys = ["Friend", "Enemy", "Important contact", "Mentor"]
+_okeys = ["Friend", "Enemy", "Important contact", "Mentor", "Adoption"]
 rep("Odds loaded from odds.csv: " + (", ".join("%s=%s%%" % (k, v) for k, v in odds.items()) or "NONE (built-in defaults will be used)"))
 for _k in _okeys:
     if _k not in odds:
@@ -304,6 +304,26 @@ for _k in _okeys:
 for _k in odds:
     if _k not in _okeys:
         rep("WARNING: odds.csv row '%s' is not recognized and is ignored (expected: %s)" % (_k, ", ".join(_okeys)))
+# ---- checks on the events/backstory tables: unknown tags, typos in rolls, values that are not dice ----
+KNOWN_TAGS = {"friend", "enemy", "important", "died", "sire", "hag", "alpha", "necromancer", "amnesia", "lostall", "missinglover", "deadlover", "shame", "ex", "getitem", "follower", "poison", "skill", "item", "divination", "adventurer", "lover",
+              "both", "mother", "father", "grandparent", "relative", "institution", "orphan", "mentor", "adoption", "known", "unknown", "same", "human", "mixed", "dead", "gone", "away", "missing", "older", "younger", "twin",
+              "spouse", "lost", "child", "wretched", "squalid", "poor", "modest", "comfortable", "wealthy", "aristocratic", "tragedy", "boon", "love", "job", "adventure", "supernatural", "war", "crime", "arcane", "weird"}
+_seen_unknown = set()
+for _tb, _rws in bt.items():
+    for _r in _rws:
+        for _t in [x.strip().lower() for x in _r["tag"].split(",") if x.strip()]:
+            if _t not in KNOWN_TAGS and re.match(r"^\d+-\d+$", _t) is None and (_tb, _t) not in _seen_unknown:
+                _seen_unknown.add((_tb, _t))
+                rep("WARNING: table %s row %s has the tag '%s', which the program does not know (it will be ignored)" % (_tb, _r["r"], _t))
+        _v = _r["val"]
+        if _v and not re.match(r"^-?\d*d?\d+([+-]\d+)?$", _v) and "getitem" not in _r["tag"].lower() and "important" not in _r["tag"].lower() and _tb not in ("lifestyle", "agebracket", "absent", "siblings"):
+            rep("WARNING: table %s row %s: the value '%s' is not a number or a dice roll and will be ignored (only getitem and important rows use text there)" % (_tb, _r["r"], _v[:30]))
+        _bad = re.search(r"\bd[lI]\d+", _r["txt"])
+        if _bad:
+            rep("WARNING: table %s row %s: the text has what looks like a mistyped roll ('%s'); write it as d12, 1d4 ..." % (_tb, _r["r"], _bad.group(0)))
+        _ld = re.search(r"\bld\d+", _r["txt"])
+        if _ld:
+            rep("Note: table %s row %s: '%s' is read as a roll of 1d%s" % (_tb, _r["r"], _ld.group(0), _ld.group(0)[2:]))
 rep("Backstory/event tables: %d (%d rows) | parentage species: %d | offspring rows: %d" % (len(bt), sum(len(v) for v in bt.values()), len(par), len(off)))
 for _s in sp_names + sorted(npc_only):
     _n = names[_s]

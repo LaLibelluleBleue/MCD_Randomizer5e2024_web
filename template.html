@@ -56,8 +56,9 @@ const dice=e=>{const m=/^(\d*)d(\d+)([+-]\d+)?$/.exec(e);if(!m)return{t:+e,p:[+e
 function bt(name,lg,mod,label){
  const rows=D.bt[name],ex=D.bd[name],d=dice(ex);mod=mod||0;
  const t=Math.min(Math.max(d.t+mod,rows[0].lo),rows[rows.length-1].hi),r=rows.find(x=>t>=x.lo&&t<=x.hi)||rows[rows.length-1];
- lg.push((label||name)+": "+ex+" = "+d.p.join("+")+(mod?(mod>0?"+":"")+mod:"")+" = "+t+"  -> "+r.txt);
- return r;
+ const rr=Object.assign({},r,{txt:inline(r.txt,lg)});
+ lg.push((label||name)+": "+ex+" = "+d.p.join("+")+(mod?(mod>0?"+":"")+mod:"")+" = "+t+"  -> "+rr.txt);
+ return rr;
 }
 // Ages are handled in "human-equivalent years" (h) and converted to the species' own years for display.
 const HL=()=>D.age.Human[1],IMM=s=>!!(D.age[s]&&D.age[s][2]);
@@ -101,7 +102,7 @@ function npc(c,rel,o,lg){
  else if(p.h<11&&!o.occ&&!o.adv)p.occ="Child";
  else{
   let adv=null;
-  if(NOADV)adv=false;else if(o.adv===true)adv=true;else if(typeof o.adv=="number"){adv=Math.random()<o.adv;lg.push(rel+" adventurer chance "+Math.round(o.adv*100)+"%: "+(adv?"yes":"no"))}
+  if(NOADV)adv=false;else if(o.adv===true)adv=true;else if(o.adv===false)adv=false;else if(typeof o.adv=="number"){adv=Math.random()<o.adv;lg.push(rel+" adventurer chance "+Math.round(o.adv*100)+"%: "+(adv?"yes":"no"))}
   if(adv===true){p.occ="Adventurer";p.cls=classFor(s);lg.push(rel+" is an adventurer; class ("+s+" table): "+p.cls)}
   else if(o.occ)p.occ=o.occ;
   else{let oc=bt("occupation",lg,0,rel+" occupation"),k=0;
@@ -111,7 +112,7 @@ function npc(c,rel,o,lg){
  p.att=o.att||bt("attitude",lg,0,rel+" attitude").txt;
  let st=o.status;
  if(!st){if(p.h>HL()&&!IMM(s))st="Dead (old age)";else{const r=bt("status",lg,0,rel+" status");st=r.tag=="dead"?"Dead":r.tag=="missing"?"Missing":r.txt}}
- if(st=="Dead"){let dc=bt("deathcause",lg,0,rel+" cause of death"),z=0;while(IMM(s)&&/old age/i.test(dc.txt)&&z++<30)dc=bt("deathcause",lg,0,rel+" cause of death (re-roll)");st="Dead ("+dc.txt+")"}
+ if(st=="Dead"){let dc=bt("deathcause",lg,0,rel+" cause of death"),z=0;while(IMM(s)&&/old age|natural/i.test(dc.txt)&&z++<30)dc=bt("deathcause",lg,0,rel+" cause of death (re-roll)");st="Dead ("+dc.txt+")"}
  p.status=st;
  if(/^Dead/.test(st)){
   const a=ageOf(s),adult=p.h<11?0.3:a[0];let dR;
@@ -125,76 +126,113 @@ function npc(c,rel,o,lg){
 const pl=p=>p.name+" - "+p.rel+". "+p.spn+(p.lin?" ("+p.lin+")":"")+(p.init?" [born "+p.init.spn+"]":"")+", "+p.sex+", "+ageTxt(p)+". "+(p.occ?p.occ+(p.cls?" ("+p.cls+")":"")+".":"")+(p.align?" "+p.align+".":"")+" "+p.att+". "+p.status+".";
 
 // ---- Life events (v1.2.1). Tables come from data/events.csv; partner rules use hybrids.csv. ----
-const CHAIN={war:"warout",crime:"punishment"};
+const CHAIN={crime:"punishment"};
 const HYB=(a,b)=>{const h=(D.hyb||[]).find(x=>(x[0]==a&&x[1]==b)||(x[0]==b&&x[1]==a));return h?h[2]:null};
+// ---- Life events (v1.5): tags, lasting effects, money, family attitudes ----
+const isDice=v=>/^\d*d\d+([+-]\d+)?$/i.test(String(v).trim());
+// Rolls written in a table's text are made and replaced by the number ("1d3 fingers" -> "2 fingers"; "ld4" is read as 1d4);
+// "Roll a d6 to determine ...: 1- a, 2- b" is made and replaced by the result.
+function inline(t,lg){
+ // instructions that the program carries out itself are removed from the text
+ t=t.replace(/\s*Roll on the Cause of Death supplemental table[^.]*\./i,"").replace(/\s*If the result is murder[^]*?responsible[^.]*\.?/i,"").replace(/\s*Roll a d6\.[^.]*\./i,"").replace(/Roll twice on the Life Events table, but don't apply the results\.\s*Instead, the DM picks one event/i,"Two possible future events were noted (see the lasting effects). The DM picks one");
+ const m=/\s*Roll an? d(\d+)[^:]*:\s*((?:\d+\s*-\s*[^,.]+(?:,\s*)?)+)\.?/i.exec(t);
+ if(m){const n=+m[1],v=rnd(n),opts=m[2].split(/,\s*/).map(x=>x.replace(/^\d+\s*-\s*/,"").trim()),pk=opts[v-1]||"";
+  lg.push("d"+n+" = "+v+"  -> "+pk);t=t.replace(m[0]," The creature was "+an(pk)+" "+pk+" (d"+n+" = "+v+").")}
+ return t.replace(/\b(\d+|l)d(\d+)(?:\s*([+-])\s*(\d+))?\b/g,(x,a,b,sg,md)=>{const k=a=="l"?1:+a;let s=0;for(let i=0;i<k;i++)s+=rnd(+b);if(sg)s+=(sg=="-"?-1:1)*+md;lg.push(x+" = "+s);return s}).replace(/\b1 (fingers|toes|years|weeks|days|months|hours|nights)\b/g,(m,w)=>"1 "+w.slice(0,-1));
+}
+const SHIFT={"Lawful Good":"Lawful Neutral","Neutral Good":"Neutral","Chaotic Good":"Chaotic Neutral","Lawful Neutral":"Lawful Evil","Neutral":"Neutral Evil","Chaotic Neutral":"Chaotic Evil"};
+const FAMREL=/^(Mother|Father|Adoptive|Grandparent|Uncle|Aunt|Older|Younger|Twin|Son|Daughter|Child|Grandchild|Niece|Nephew)/;
 function events(c,n,lg,ppl,imp,K,lone,TR){
- // Pass 1: roll every event (type, age, result). Pass 2: apply them in time order (people, love rules, gold, notes).
- const ev=[];
- const amnE=!!TR&&(TR.tag||"").split(",").map(x=>x.trim()).includes("Amnesia");
- const makes=(k,rs)=>k=="love"||["friend","enemy","important"].includes(k)||rs.some(x=>["friend","enemy","important","died"].includes(x.tag));
+ // Pass 1: roll every event (type, age, result). Pass 2: apply them in time order.
+ const ev=[],amnE=!!TR&&(TR.tag||"").split(",").map(x=>x.trim()).includes("Amnesia");
+ const dry=()=>{const et=bt("eventtype",lg,0,"divination event type");if(et.tag==="love")return et.txt+": a romantic relationship begins or changes";
+  const r=bt(et.tag,lg,0,"divination "+et.txt);let t=r.txt;if(CHAIN[et.tag])t+=" "+bt(CHAIN[et.tag],lg,0,"divination "+CHAIN[et.tag]).txt;return et.txt+": "+t};
  for(let i=1;i<=n;i++){
-  let et,k,eh,rs,z=0;
-  do{et=bt("eventtype",lg,0,"life event "+i+" type"+(z?" (loner: re-roll)":""));k=et.tag;const lo0=k=="love"?Math.min(c.h,16):8,lo=amnE&&c.ht!=null?Math.max(lo0,Math.min(c.ht,c.h)):lo0;eh=lo+Math.floor(Math.random()*(c.h-lo+1));rs=[];
-   if(k!="love"){rs.push(bt(k,lg,0,et.txt+" result"));if(CHAIN[k])rs.push(bt(CHAIN[k],lg,0,CHAIN[k]))}z++}while(false);
+  const et=bt("eventtype",lg,0,"life event "+i+" type"),k=et.tag,lo0=k=="love"?Math.min(c.h,16):8,lo=amnE&&c.ht!=null?Math.max(lo0,Math.min(c.ht,c.h)):lo0;
+  const eh=lo+Math.floor(Math.random()*(c.h-lo+1)),rs=[];
+  if(k!="love"){rs.push(bt(k,lg,0,et.txt+" result"));if(CHAIN[k])rs.push(bt(CHAIN[k],lg,0,CHAIN[k]))}
   ev.push({et,k,eh,rs});
  }
  if(TR){ev.push({et:{txt:"Transformation"},k:"turn",eh:c.ht!=null?c.ht:Math.min(c.h,16),rs:[TR]})}
  ev.sort((a,b)=>a.eh-b.eh);
- const out=[],parts=[];let loves=0;
+ const out=[],parts=[],gold=[],fx=[];let loves=0,lostAge=null,shameAge=null,skills=0,items=0,poison=false;
  if(K&&K.partners&&K.partners.length){K.partners.forEach(p=>parts.push({p,same:false,diff:false}));loves=1}
  for(const e of ev){
-  const et=e.et,age=Math.max(1,Math.round(yrs(c,e.eh))),ei=[],names=[];let text=e.rs.map(x=>x.txt).join(" ");
-  for(const x of e.rs){
-   if(x.val&&x.tag!="important"){const g=dice(x.val);lg.push("Gold: "+x.val+" = "+g.p.join("+")+" = "+g.t);ei.push("Age "+age+" ("+et.txt+"): gained "+g.t+" gp.")}
-   if(x.note)ei.push("Age "+age+" ("+et.txt+"): "+x.note);
-  }
+  const et=e.et,age=Math.max(1,Math.round(yrs(c,e.eh))),names=[];let text=e.rs.map(x=>x.txt).join(" ");
   const sinceEv=Math.max(0,c.R-yrs(c,e.eh));
   const mk=(rel,o)=>{const p=npc(c,rel,Object.assign({agoMax:sinceEv},o),lg);ppl.push(p);names.push(p.name+", "+rel.toLowerCase());return p};
   const spx=kind=>{const o=outSp(c,kind);lg.push(kind+" species: "+(o.spn==c.spn?"same":"different ("+o.spn+")")+" ("+oddsOf(kind)+"% same)");return o};
-  const r=e.rs[0],tg=r&&r.tag?r.tag.split(",").map(x=>x.trim()):[],t=tg[0],coin=(why)=>{const v=rnd(2)==1;lg.push(why+": "+(v?"yes":"no")+" (coin flip)");return v};
+  const r=e.rs[0],tg=r&&r.tag?r.tag.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean):[],has=k=>tg.includes(k),t=tg[0];
+  const coin=why=>{const v=rnd(2)==1;lg.push(why+": "+(v?"yes":"no")+" (coin flip)");return v};
+  const partner=(rel,o,track)=>{
+   const diff=rnd(100)<=1,same=rnd(100)<=2;let s=c.spn;
+   if(diff){do s=pick(D.species,rnd(100))[0];while(s==c.spn)}
+   const sx=c.sex=="M"?(same?"M":"F"):c.sex=="F"?(same?"F":"M"):(rnd(2)==1?"M":"F");
+   lg.push("Partner: "+(diff?"different species ("+s+")":"same species")+", "+(same?"same-sex":"different-sex")+" couple");
+   const h=c.h>=18?Math.max(18,c.h+rnd(11)-6):Math.max(11,c.h+rnd(3)-2);
+   const p=mk(rel,Object.assign({spn:s,sex:sx,lin:linFor(s),att:"Friendly",adv:0.5,h},o||{}));
+   const x={p,same,diff};if(track!==false)parts.push(x);return x;
+  };
+  // money and notes written in the table's columns
+  const devil=r?/DC (\d+) (\w+) saving throw\.\s*On a failed save, your alignment shifts one step towards evil[\s\S]*?additional (\d+) gp/i.exec(r.txt):null;
+  for(const x of e.rs){
+   const v=(x.val||"").trim(),xt=(x.tag||"").toLowerCase();
+   if(v&&!/important|getitem/.test(xt)&&isDice(v)&&!(x===r&&devil)){const g=dice(v);lg.push("Gold: "+v+" = "+g.p.join("+")+" = "+g.t);gold.push({amount:g.t,age})}
+   if(x.note)fx.push({eh:e.eh,text:"Age "+age+" ("+et.txt+"): "+x.note});
+  }
+  if(devil){const roll=rnd(20),fail=roll<+devil[1];lg.push("DC "+devil[1]+" "+devil[2]+" save: d20 = "+roll+" (modifier 0, attributes are not assigned yet): "+(fail?"failed":"passed"));
+   text+=" (d20 = "+roll+": "+(fail?"failed":"passed")+")";
+   if(fail){const old=c.align;if(SHIFT[old])c.align=SHIFT[old];fx.push({eh:e.eh,text:"Age "+age+": alignment shifted one step towards evil ("+old+" to "+c.align+")."});gold.push({amount:+devil[3],age})}}
+  // tags
   const acq=(rel,sp)=>mk(rel,Object.assign({adv:0.5},sp?{spn:sp,lin:linFor(sp)}:spx("Important contact")));
-  if(tg.includes("Sire"))acq("Sire","Dhampir");if(tg.includes("Hag"))acq("Hag","Hexblood");if(tg.includes("Alpha"))acq("Alpha","Lupin");if(tg.includes("Necromancer"))acq("Necromancer");
-  if(t=="friend")mk("Friend",Object.assign({att:"Friendly",adv:true},spx("Friend")));
-  else if(t=="enemy")mk("Enemy",Object.assign({att:"Hostile",adv:true},spx("Enemy")));
-  else if(t=="important")mk("Important contact",Object.assign({occ:r.val,adv:0.5},spx("Important contact")));
-  else if(t=="died"){const lp=mk("Lost loved one",{status:"Dead",turnable:false,R:sinceEv+toYr(16+rnd(45),c.spn),diedAgo:sinceEv});lp.noDeathLine=true}
-  else if(e.k=="love"){
+  if(has("sire"))acq("Sire","Dhampir");if(has("hag"))acq("Hag","Hexblood");if(has("alpha"))acq("Alpha","Lupin");if(has("necromancer"))acq("Necromancer");
+  if(has("friend"))mk("Friend",Object.assign({att:"Friendly",adv:true},spx("Friend")));
+  if(has("enemy"))mk("Enemy",Object.assign({att:"Hostile",adv:true},spx("Enemy")));
+  if(has("important"))mk("Important contact",Object.assign({occ:r.val,adv:0.5},spx("Important contact")));
+  if(has("follower"))mk("Follower",Object.assign({att:"Friendly",adv:false},spx("Friend")));
+  if(has("adventurer"))mk("Former employer",Object.assign({adv:true},spx("Important contact")));
+  if(has("died")){const lp=mk("Lost loved one",{status:"Dead",turnable:false,R:sinceEv+toYr(16+rnd(45),c.spn),diedAgo:sinceEv});lp.noDeathLine=true}
+  if(has("deadlover")){const x=partner("Late lover",{status:"Dead",diedAgo:sinceEv,R:sinceEv+toYr(18+rnd(30),c.spn)},false);x.p.noDeathLine=true;
+   if(/murder/i.test(x.p.status)){const d=rnd(12);lg.push("Murder: d12 = "+d);if(d==1){text+=" You were responsible for the death (d12 = 1).";fx.push({eh:e.eh,text:"Age "+age+": you were responsible for the death of "+x.p.name+"."})}}}
+  if(has("missinglover"))partner("Missing lover",{status:"Missing"},false);
+  if(has("ex")){const d=rnd(6);lg.push("d6 = "+d+" ("+(d%2?"bad feelings":"amicable")+")");partner("Ex-lover",{att:d%2?"Hostile":"Friendly"},false);text+=" (d6 = "+d+": it ended "+(d%2?"with bad feelings":"amicably")+")"}
+  if(has("lover")){partner("Lover");loves=Math.max(loves,1)}
+  if(has("lostall")){lostAge=age;gold.length=0;lg.push("Lost everything: starting money is gone; only money from later events counts")}
+  if(has("shame")){shameAge=shameAge==null?age:shameAge}
+  if(has("getitem"))fx.push({eh:e.eh,text:"Age "+age+": "+((r.val||"").trim()||"an item")});
+  if(has("item"))items++;
+  if(has("skill"))skills++;
+  if(has("poison"))poison=true;
+  if(has("divination")){const d1=dry(),d2=dry();fx.push({eh:e.eh,text:"Age "+age+": Divination, two future events for the DM (not applied; the DM may use one as a portent): (1) "+d1+" (2) "+d2})}
+  // love events (handled here, not by the love table)
+  if(e.k=="love"){
    const wed=c.h>=18,cur=()=>parts.filter(x=>!/^Ex/.test(x.p.rel));
-   const partner=rel=>{
-    const diff=rnd(100)<=1,same=rnd(100)<=2;let s=c.spn;
-    if(diff){do s=pick(D.species,rnd(100))[0];while(s==c.spn)}
-    const sx=c.sex=="M"?(same?"M":"F"):c.sex=="F"?(same?"F":"M"):(rnd(2)==1?"M":"F");
-    lg.push("Partner: "+(diff?"different species ("+s+")":"same species")+", "+(same?"same-sex":"different-sex")+" couple");
-    const h=c.h>=18?Math.max(18,c.h+rnd(11)-6):Math.max(11,c.h+rnd(3)-2);
-    const p=mk(rel,{spn:s,sex:sx,lin:linFor(s),att:"Friendly",adv:0.5,h});
-    const x={p,same,diff};parts.push(x);return x;
-   };
    loves++;
-   if(loves==1){
-    const sp=wed&&coin("First love event: marriage rather than dating");
-    partner(sp?"Spouse":"Lover");text=sp?"You fell in love and married.":"You fell in love and started a relationship.";
-   }else{
+   if(loves==1){const sp=wed&&coin("First love event: marriage rather than dating");partner(sp?"Spouse":"Lover");text=sp?"You fell in love and married.":"You fell in love and started a relationship."}
+   else{
     const child=wed&&cur().length>0&&!(K&&K.kids&&K.kids.length)&&coin("Later love event: a child with a current partner rather than a new lover");
-    if(child){
-     const x=cur()[rnd(cur().length)-1],cs=x.same?null:childSp(c.spn,x.p.spn);
+    if(child){const x=cur()[rnd(cur().length)-1],cs=x.same?null:childSp(c.spn,x.p.spn);
      if(cs){const kd=mk("Child",{spn:cs,sex:sexFor(),R:Math.max(0.2,c.R-yrs(c,e.eh)),lin:cs==c.spn?c.lin:linFor(cs),share:true});kd.other=x.p.id;text="You had a child with "+x.p.name+"."}
      else{lg.push("No child possible for this couple");text="You and "+x.p.name+" hoped for a child, but this couple could not have one."}
-    }else if(cur().length&&coin("New lover kept secret from the current partner")){
-     partner("Secret lover");text="You began a secret affair.";
-    }else{
-     const exs=cur();exs.forEach(x=>{x.p.rel=/Spouse/.test(x.p.rel)?"Ex-spouse":"Ex-lover"});
-     const sp=wed&&coin("New partner: marriage rather than dating");
-     partner(sp?"Spouse":"Lover");
-     text=(exs.length?"You broke up with "+exs.map(x=>x.p.name).join(" and ")+" and ":"You ")+(sp?"married someone new.":"started seeing someone new.");
-    }
+    }else if(cur().length&&coin("New lover kept secret from the current partner")){partner("Secret lover");text="You began a secret affair."}
+    else{const exs=cur();exs.forEach(x=>{x.p.rel=/Spouse/.test(x.p.rel)?"Ex-spouse":"Ex-lover"});const sp=wed&&coin("New partner: marriage rather than dating");partner(sp?"Spouse":"Lover");
+     text=(exs.length?"You broke up with "+exs.map(x=>x.p.name).join(" and ")+" and ":"You ")+(sp?"married someone new.":"started seeing someone new.")}
    }
   }
-  out.push({eh:e.eh,ei,line:"Around age "+age+" ("+et.txt+"): "+text+(names.length?" ["+names.join("; ")+"]":"")});
+  out.push({eh:e.eh,line:"Around age "+age+" ("+et.txt+"): "+text+(names.length?" ["+names.join("; ")+"]":"")});
  }
+ // shame: the whole family is indifferent or hostile
+ if(shameAge!=null){ppl.filter(p=>FAMREL.test(p.rel)).forEach(p=>{p.att=rnd(2)==1?"Indifferent":"Hostile"});fx.push({eh:999,text:"Since the shame at age "+shameAge+", your family is indifferent or hostile towards you."})}
  for(const p of ppl){if(p.deathR==null||p.noDeathLine)continue;const A=c.R-(p.R-p.deathR);if(A<0)continue;
-  out.push({eh:stageAt(c,A),ei:[],line:"Around age "+Math.round(A)+" (Death): Your "+p.rel.toLowerCase()+" "+p.name+" died ("+String(p.status).replace(/^Dead \(?|\)$/g,"")+") at "+p.deathAge+" years old."})}
+  out.push({eh:stageAt(c,A),line:"Around age "+Math.round(A)+" (Death): Your "+p.rel.toLowerCase()+" "+p.name+" died ("+String(p.status).replace(/^Dead \(?|\)$/g,"")+") at "+p.deathAge+" years old."})}
  out.sort((a,b)=>a.eh-b.eh);
- out.forEach(x=>imp.push(...x.ei));
+ // summary for the character sheet
+ if(lostAge!=null)imp.push("Starting money: none (you lost everything around age "+lostAge+").");
+ if(gold.length)imp.push("Gold from life events: "+gold.reduce((a,x)=>a+x.amount,0)+" gp ("+gold.map(x=>x.amount+" gp at age "+x.age).join(", ")+").");
+ if(skills)imp.push("Proficiency in "+skills+" additional skill"+(skills==1?"":"s")+" (your choice).");
+ if(items)imp.push(items==1?"A common magic item (the DM chooses).":items+" common magic items (the DM chooses).");
+ if(poison)imp.push("Disadvantage on saving throws against being poisoned.");
+ fx.sort((a,b)=>a.eh-b.eh).forEach(x=>imp.push(x.text));
  return out.map(x=>x.line);
 }
 const ordn=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
@@ -206,7 +244,7 @@ function sibLine(c,L){
 function pickInit(cur){const t=D.species.filter(x=>x[0]!=cur&&!(D.turn&&D.turn[x[0]]>0));const sp=pick(t.length?t:D.species,rnd(100))[0];return{spn:sp,lin:linFor(sp)}}
 // What species can a child of this couple be? Rows in offspring.csv; otherwise the couple's own species (same species) or none.
 function childSp(a,b){const r=(D.off||[]).filter(x=>(x[0]==a&&x[1]==b)||(x[0]==b&&x[1]==a));if(r.length)return pick(r.map(x=>[x[2],x[3]]),rnd(100))[0];if(D.made&&(D.made.includes(a)||D.made.includes(b)))return null;return a==b?a:null}
-const oddsOf=k=>D.odds&&D.odds[k]!=null?D.odds[k]:({Friend:60,Enemy:50,"Important contact":40,Mentor:50}[k]??100);
+const oddsOf=k=>D.odds&&D.odds[k]!=null?D.odds[k]:({Friend:60,Enemy:50,"Important contact":40,Mentor:50,Adoption:50}[k]??100);
 function outSp(c,kind){
  const pct=oddsOf(kind);let s=c.spn;
  if(rnd(100)>pct){const t=D.species.filter(x=>x[0]!=c.spn);if(t.length)s=pick(t,rnd(100))[0]}
@@ -261,6 +299,8 @@ function backstory0(c,inh,K,lone){
    [["Mother","F",sp[0]],["Father","M",sp[1]]].forEach(([rel,sex,s])=>ppl.push(npc(c,rel,{spn:s,sex,R:c.R+toYr(18+rnd(12),s),bornAfter:c.R,diedAgo:abw==rel&&ab&&ab.val=="Dead"?Math.max(0.3,c.R-toYr(1+rnd(12),bsp(c))):undefined,share:true,lin:s==bsp(c)?bln(c):linFor(s),status:abw==rel?ab.val:null},lg)));
   }
   const kin=fm.tag;
+  if(kin=="adoption"){const ao=outSp(c,"Adoption");lg.push("Adoptive family species: "+(ao.spn==bsp(c)?"same as yours":ao.spn));
+   [["Adoptive mother","F"],["Adoptive father","M"]].forEach(([rel,sex])=>ppl.push(npc(c,rel,{spn:ao.spn,lin:ao.lin,sex,R:c.R+toYr(18+rnd(12),ao.spn),share:true},lg)))}
   if(kin=="grandparent"){const ks=PP[rnd(2)-1];ppl.push(npc(c,"Grandparent",{spn:ks,lin:ks==bsp(c)?bln(c):linFor(ks),sex:sexFor(),R:c.R+2*toYr(18+rnd(12),ks),share:true},lg))}
   if(kin=="relative"){const sx=sexFor(),ks=PP[rnd(2)-1];ppl.push(npc(c,sx=="M"?"Uncle":sx=="F"?"Aunt":"Aunt or uncle",{spn:ks,lin:ks==bsp(c)?bln(c):linFor(ks),sex:sx,R:Math.max(c.R+toYr(16,ks),c.R+toYr(18+rnd(12),ks)+(rnd(11)-6)*yps(ks)),share:true},lg))}
   if(kin=="mentor"){const mo=outSp(c,"Mentor");lg.push("Mentor species: "+(mo.spn==c.spn?"same":"different ("+mo.spn+")"));ppl.push(npc(c,"Mentor",{spn:mo.spn,lin:mo.lin,att:"Friendly"},lg))}
@@ -284,7 +324,8 @@ function backstory0(c,inh,K,lone){
   B.push("Birth and parents: "+F.bp.txt+" "+F.pr.txt+F.ptxt);
   B.push("Siblings: "+sibTxt);
   B.push("Upbringing: "+F.fm.txt+(F.ab?" Your "+F.abw.toLowerCase()+" "+F.ab.txt:""));
-  B.push("Childhood: "+F.ls.txt+" "+F.ch.txt);
+  const cm=D.bt.childmemories?bt("childmemories",lg,c.cha||0,"childhood memories (Charisma modifier "+(c.cha||0)+", ability scores are not assigned yet)"):null;
+  B.push("Childhood: "+F.ls.txt+" "+F.ch.txt+(cm?" "+cm.txt:""));
  }
  if(K){ppl.push(...K.kids.map(p=>Object.assign({},p)));ppl.push(...K.partners.map(p=>Object.assign({},p)));if(K.kids.length||K.partners.length)lg.push("Children and partners already exist in the entourage (not generated again).")}
  const ev=events(c,ne.t,lg,ppl,imp,K,lone,TR);
@@ -297,6 +338,7 @@ const bsText=c=>c.bs?"\n\nBIOGRAPHY\n"+c.bs.bio+"\n\nPEOPLE YOU KNOW\n"+c.bs.peo
 const esc=s=>String(s).replace(/[&<>"]/g,m=>"&#"+m.charCodeAt(0)+";");
 function renderBS(c){renderBS0(c);renderEnt()}
 function renderBS0(c){
+ const al=$("al");if(al&&c.align&&c===MAIN)al.textContent=c.align;
  const b=$("bs");
  if(!c.bs){b.innerHTML='<div class="card"><h2>Backstory</h2><button id="gb">Generate backstory</button></div>';$("gb").onclick=()=>{c.bs=backstory(c);renderBS(c)};return}
  b.innerHTML='<div class="card"><h2>Biography</h2><textarea id="bio" rows="14" style="width:100%;box-sizing:border-box;font:inherit"></textarea></div><div class="card"><h2>People you know</h2>'+c.bs.people.map(p=>'<p>'+plh(p)+'</p>').join("")+'</div><div class="card"><h2>Effects on your character sheet</h2><p class="sub">'+(c.bs.imp.length?c.bs.imp.map(esc).join("<br>"):"Nothing from your life events.")+'</p></div><button id="rg" class="alt">Regenerate backstory</button>';
@@ -401,7 +443,7 @@ async function copy(t){
 
 function show(c){
  app.innerHTML='<div class="card"><div class="nr"><input id="nm" class="nm" aria-label="Name"><button id="rn" class="alt sm">Random<br>rename</button></div>'
- +'<dl><dt>Species</dt><dd>'+c.spn+(c.lin?" ("+c.lin+")":"")+'</dd><dt>Class</dt><dd>'+c.cls+'</dd><dt>Origin</dt><dd>'+c.bg+'</dd><dt>Sex</dt><dd>'+c.sex+'</dd>'+(c.align?'<dt>Alignment</dt><dd>'+c.align+'</dd>':"")+'</dl>'
+ +'<dl><dt>Species</dt><dd>'+c.spn+(c.lin?" ("+c.lin+")":"")+'</dd><dt>Class</dt><dd>'+c.cls+'</dd><dt>Origin</dt><dd>'+c.bg+'</dd><dt>Sex</dt><dd>'+c.sex+'</dd>'+(c.align?'<dt>Alignment</dt><dd id="al">'+c.align+'</dd>':"")+'</dl>'
  +'<div>Random array</div><div class="arr">'+c.arr.map(x=>'<div class="die">'+x+'</div>').join("")+'</div></div>'
  +'<div id="bs"></div>'
  +'<button id="dl" class="alt">Download log</button><button id="cp" class="alt">Copy log</button><button id="again">New character</button> <span id="msg" class="sub"></span>'
@@ -462,6 +504,7 @@ function INV(r,X){
  if(r=="Mentor")return"Student";
  if(r=="Important contact")return"Acquaintance";
  if(r=="Sire")return"Progeny";if(r=="Hag")return"Prot\u00e9g\u00e9";if(r=="Alpha")return"Packmate";if(r=="Necromancer"||r=="Maker")return"Creation";
+ if(/^Adoptive (mother|father)/.test(r))return s=="F"?"Adopted daughter":s=="M"?"Adopted son":"Adopted child";
  return r;
 }
 // Siblings share the family facts of the character who created them.
