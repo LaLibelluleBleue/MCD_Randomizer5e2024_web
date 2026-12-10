@@ -14,6 +14,8 @@ It is recommended to save a copy of any character log file so that it can be rel
 As of V1.1, all character option data is stored in CSV files that can be updated.
 Versions 1.2 are iterations on the creation and mapping of the character's entourage.
 Version 1.3 will include character options from EFotA, AU and RtHW expansion books.
+v1.4 bug fixes and consistency improvement
+v1.5 backstories and event revision.
 
 Edit the CSVs in the data folder, then run python build.py. It rebuilds index.html, and template.html holds the app code.
 Weights/probabilities of each character options are relative, so you can add rows without rebalancing to 100. You can also add extra columns.
