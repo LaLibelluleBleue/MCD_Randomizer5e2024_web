@@ -12,28 +12,27 @@ eventtype,d100,86-90,War,,war,,XgtE
 eventtype,d100,91-95,Crime,,crime,,XgtE
 eventtype,d100,96-99,Arcane matter,,arcane,,XgtE
 eventtype,d100,100,Weird event,,weird,,XgtE
-tragedy,d12,1,A fire destroyed your home or workplace.,,,,CUSTOM
-tragedy,d12,2,You were robbed of something precious.,,,Lost a treasured possession.,CUSTOM
-tragedy,d12,3,A serious illness left you weak for years.,,,Lingering frailty (the DM decides the effect).,CUSTOM
-tragedy,d12,4,A close friend or relative died.,,died,,CUSTOM
-tragedy,d12,5,Someone you trusted betrayed you.,,enemy,,CUSTOM
-tragedy,d12,6,You were driven from your home.,,,,CUSTOM
-tragedy,d12,7,A famine or plague struck your community.,,,,CUSTOM
-tragedy,d12,8,You were captured and held for a time.,,,,CUSTOM
-tragedy,d12,9,You were falsely accused of something.,,,,CUSTOM
-tragedy,d12,10,A mentor or guardian abandoned you.,,,,CUSTOM
-tragedy,d12,11,A shameful secret about you came out.,,,,CUSTOM
-tragedy,d12,12,You lost nearly everything in one disaster.,,,Starting wealth is reduced (the DM decides).,CUSTOM
-boon,d10,1,You inherited a small sum.,2d6,,,CUSTOM
-boon,d10,2,A patron took an interest in you.,Patron,important,,CUSTOM
-boon,d10,3,A stranger gave you a keepsake.,,,Gain a minor keepsake.,CUSTOM
-boon,d10,4,A rescued traveler rewarded you.,4d6,,,CUSTOM
-boon,d10,5,You made a name for yourself locally.,,,,CUSTOM
-boon,d10,6,You learned a valuable secret.,,,,CUSTOM
-boon,d10,7,You found a lucky charm.,,,Gain a lucky charm (the DM decides if it has any effect).,CUSTOM
-boon,d10,8,A kindness you did was repaid by a lasting friend.,,friend,,CUSTOM
-boon,d10,9,An expert trained you for a while.,,,Possible extra skill or tool proficiency (the DM decides).,CUSTOM
-boon,d10,10,You came into a modest windfall.,6d6,,,CUSTOM
+tragedy,d12,1-2,A family member of close friend died. Roll on the Cause of Death supplemental table to find out how.,,died,,XgtE
+tragedy,d12,3,"A friendship ended bitterly, and the other person is now hostile to you. The cause might have been a misunderstanding or something you or the former friend did.",,enemy,,XgtE
+tragedy,d12,4,"You lost all your posessions in a disaster, and you had to rebuild your life.",,lostall,,XgtE
+tragedy,d12,5,"You were imprisoned for a crime you didn't commit and spent 1d6 years at hard labor, in jail or shackled to an oar in a slave galley.",,,,XgtE
+tragedy,d12,6,"Was ravaged your home community, reducing everything to rubble and ruin. In the aftermath, you either helped your town rebuild or moved somewhere else.",,,,XgtE
+tragedy,d12,7,A lover disappeared without a trace. You have been looking for that person ever since.,,missinglover,,XgtE
+tragedy,d12,8,"A terrible blight in your home community caused crops to fail, and many starved. You lost a sibling or some other family member. ",,died,,XgtE
+tragedy,d12,9,"You did something that brought terrible shame to you in the eyes of your family. You might have been involved in a scandal, dabbled in dark magic, or offended someone important. The attitude of your family members toward you becomes indifferent at best, though they might eventually forgive you. ",,shame,,XgtE
+tragedy,d12,10,"For a reason you were never told, you were exiled from your community. You then either wandered in the wi lderness for a time or promptly found a new place to live. ",,,,XgtE
+tragedy,d12,11,"A romantic relationship ended. Roll a d6. An odd number means it ended with bad feelings, while an even number means it ended amicably. ",,ex,,XgtE
+tragedy,d12,12,"A  current or prospective romantic partner of yours died. Roll on the Cause of Death supplemental table to find out how. If the result is murder, roll a dl2. On a l , you were responsible, whether directly or indirectly. ",,deadlover,,XgtE
+boon,d10,1,A friendly wizard gave you a spell scroll containing one cantrip (of the DM's choice).,Spell Scroll (Cantrip),getitem,,XgtE
+boon,d10,2,"You saved the life of a commoner, who now owes you a life of debt. This individual accompanies you on your travels and performs mundane tasks for you, but will leave if neglected, abused or imperiled. Determine the details about this character by using the supplemental tables and working with your DM.",,follower,,XgtE
+boon,d10,3,You found a riding horse.,Riding Horse,getitem,,XgtE
+boon,d10,4,You found some money. ,1d20,,,XgtE
+boon,d10,5,A relative bequeathed you a simple weapon of your choice.,Simple Weapon,getitem,,XgtE
+boon,d10,6,You found something interesting. You gain one additional trinket.,Trinket,getitem,,XgtE
+boon,d10,7,"You once performed a service for a local temple. The next time you visit the temple, you can receive healing up to your hit point aximum.",Free Healing at the Temple,getitem,,XgtE
+boon,d10,8,"A friendly alchemist gifted you with a potion of healing or a flask of acid, as you choose.",Potion of Healing or Flask of Acid,getitem,,XgtE
+boon,d10,9,You found a treasure map.,Treasure Map,getitem,,XgtE
+boon,d10,10,A distant relative left you a stippend that enables you to live at a comfortable lifestyle for years.,2d20,,,CUSTOM
 love,d10,1-2,"You fell in love, but it ended in heartbreak.",,ex,,CUSTOM
 love,d10,3-4,You fell in love and are still together.,,lover,,CUSTOM
 love,d10,5-6,You married and built a life together.,,spouse,,CUSTOM
@@ -77,63 +76,68 @@ adventure,d100,71-80,You learned a great deal during your adventure. Gain profic
 adventure,d100,81-90,You found some treasure and still have some left from your share of it.,3d6,,,XgtE
 adventure,d100,91-99,You found a considerable amount of treasure on your adventure.,1d20+50,,,XgtE
 adventure,d100,100,You came across a common magic item (of the DM's choice).,,item,,XgtE
-supernatural,d100,1-10,A ghost touched your life.,,,,CUSTOM
-supernatural,d100,11-20,A fey creature granted you a strange favor.,,,Fey favor or debt (the DM decides).,CUSTOM
-supernatural,d100,21-30,You saw a vision of the future.,,,,CUSTOM
-supernatural,d100,31-40,A fiend tempted you with a bargain.,,,Possible pact or temptation (the DM decides).,CUSTOM
-supernatural,d100,41-50,You were blessed by a divine presence.,,,Minor blessing (the DM decides).,CUSTOM
-supernatural,d100,51-60,A witch cursed you.,,,Cursed: the DM decides the effect.,CUSTOM
-supernatural,d100,61-70,You survived something that should have killed you.,,,,CUSTOM
-supernatural,d100,71-80,A spirit follows you.,,,,CUSTOM
-supernatural,d100,81-90,You were possessed for a time.,,,,CUSTOM
-supernatural,d100,91-100,You met a being of great power.,,,,CUSTOM
-war,d12,1-2,You served as a foot soldier.,,,,CUSTOM
-war,d12,3-4,You served as a scout.,,,,CUSTOM
-war,d12,5-6,You served as a medic.,,,,CUSTOM
-war,d12,7-8,You were conscripted against your will.,,,,CUSTOM
-war,d12,9-10,You fought as a mercenary.,,,,CUSTOM
-war,d12,11-12,You commanded a small unit.,,,,CUSTOM
+supernatural,d100,1-5,You were ensorcelled by a fey and enslaved for 1d6 years before you escaped.,,,,XgtE
+supernatural,d100,6-10,You saw a demon and ran away before it could do anything to you.,,,,XgtE
+supernatural,d100,11-15,"A devil temted you. Make a DC 10 Wisdom saving throw. On a failed save, your alignment shifts one step towards evil (if it is not evil already), and you start the game with an additional 1d20+50 gp.",1d20+50,,,XgtE
+supernatural,d100,16-20,"You woke one morning miles from your home, with no idea how you got there.",,,,XgtE
+supernatural,d100,21-30,You visited a holy site and felt the presence of the divine there.,,,,XgtE
+supernatural,d100,31-40,"You witnessed a falling red star, a face appearing in the frost, or some other bizarre happening. You are certain that it was an omen of some sort.",,,,XgtE
+supernatural,d100,41-50,You escaped certain death and believe it was the intervention of a god that saved you.,,,,XgtE
+supernatural,d100,51-60,You witnessed a minor miracle.,,,,XgtE
+supernatural,d100,61-70,You explored an empty house and found it to be haunted.,,,,XgtE
+supernatural,d100,71-75,"You were briefly possessed. Roll a d6 to determine what type of creature possessed you : 1- celestial, 2- devil, 3- demon, 4- fey, 5- elemental, 6- undead.",,,,XgtE
+supernatural,d100,76-80,You saw a ghost.,,,,XgtE
+supernatural,d100,81-85,You saw a ghoul feeding on a corpse.,,,,XgtE
+supernatural,d100,86-90,A celestial or a fiend visited you in your dreams to give a warning of dangers to come.,,,,XgtE
+supernatural,d100,91-95,You briefly visited the Feywild or the Shadowfell.,,,,XgtE
+supernatural,d100,96-100,You saw a portal that you believe leads to another plane of existence.,,,,XgtE
+war,d12,1,You were knocked out and left for dead. You woke up hours later with no recollection of the battle.,,,,XgtE
+war,d12,2-3,"You were badly injured in the fight, and you still bear the awful scars of those wounds. ",,,,XgtE
+war,d12,4,"You ran away from the battle to save your life, but you still feel shame for your cowardice. ",,,,XgtE
+war,d12,5-7,"You suffered only minor injuries, and the wounds all healed without leaving scars. ",,,,XgtE
+war,d12,8-9,"You survived the battle, but you suffer from terrible nightmares in which you relive the experience.",,,,XgtE
+war,d12,10-11,"You escaped the battle unscathed, though many of your friends were injured or lost. ",,,,XgtE
+war,d12,12,You acquitted yourself well in battle and are re membered as a hero. You might have received a medal for your bravery. ,,,,XgtE
 warout,d12,1-2,Your side lost and you barely escaped.,,,Old injury or scar (the DM decides).,CUSTOM
 warout,d12,3-4,It ended in a bitter stalemate.,,,,CUSTOM
 warout,d12,5-8,"Your side won, at a cost.",,,,CUSTOM
 warout,d12,9-10,You were decorated.,,,Gain a medal or token of recognition.,CUSTOM
 warout,d12,11,You deserted.,,,,CUSTOM
 warout,d12,12,You became a legend in your unit.,,,,CUSTOM
-crime,d8,1,You stole from a rich merchant.,,,,CUSTOM
-crime,d8,2,You smuggled goods.,,,,CUSTOM
-crime,d8,3,You were caught in a brawl that turned deadly.,,,,CUSTOM
-crime,d8,4,You forged documents.,,,,CUSTOM
-crime,d8,5,You took the blame for a friend.,,,,CUSTOM
-crime,d8,6,You trespassed on sacred ground.,,,,CUSTOM
-crime,d8,7,You acted as a lookout for a gang.,,,,CUSTOM
-crime,d8,8,You blackmailed a local official.,,,,CUSTOM
-punishment,d12,1-6,You were never caught.,,,,CUSTOM
-punishment,d12,7-8,You paid a heavy fine.,,,Lost some savings.,CUSTOM
-punishment,d12,9-10,You spent time in jail.,,,A criminal record may follow you.,CUSTOM
-punishment,d12,11,You were branded or marked.,,,A visible mark (the DM decides).,CUSTOM
-punishment,d12,12,You were exiled.,,,Banned from a place (the DM decides).,CUSTOM
-arcane,d10,1,You watched a wizard at work and were fascinated.,,,,CUSTOM
-arcane,d10,2,You were healed by powerful magic.,,,,CUSTOM
-arcane,d10,3,A spell changed you slightly.,,,A minor lingering magical effect (the DM decides).,CUSTOM
-arcane,d10,4,You were taught a small magical trick.,,,Possible minor magical trick (the DM decides).,CUSTOM
-arcane,d10,5,You were enchanted for a time.,,,,CUSTOM
-arcane,d10,6,You found a spellbook you could not read.,,,,CUSTOM
-arcane,d10,7,You were teleported somewhere far away.,,,,CUSTOM
-arcane,d10,8,You were a test subject for a mage.,,,,CUSTOM
-arcane,d10,9,You witnessed a magical disaster.,,,,CUSTOM
-arcane,d10,10,You were given a magic trinket.,,,Gain a minor magic trinket (the DM decides).,CUSTOM
-weird,d12,1,You were abducted for a night and remember nothing.,,,,CUSTOM
-weird,d12,2,A talking animal spoke to you once.,,,,CUSTOM
-weird,d12,3,You were struck by lightning and lived.,,,,CUSTOM
-weird,d12,4,You woke in a place you had never been.,,,,CUSTOM
-weird,d12,5,A stranger knew your name and warned you.,,,,CUSTOM
-weird,d12,6,You ate something strange and dreamed vividly for a year.,,,,CUSTOM
-weird,d12,7,You were mistaken for someone else.,,,,CUSTOM
-weird,d12,8,A stray beast adopted you.,,,,CUSTOM
-weird,d12,9,You found a door that was gone the next day.,,,,CUSTOM
-weird,d12,10,You gained a fortune and lost it in one night.,,,,CUSTOM
-weird,d12,11,You took part in a ritual you do not understand.,,,,CUSTOM
-weird,d12,12,You met a double of yourself.,,,,CUSTOM
+crime,d8,1,Murder,,,,XgtE
+crime,d8,2,Theft,,,,XgtE
+crime,d8,3,Burglary,,,,XgtE
+crime,d8,4,Assault,,,,XgtE
+crime,d8,5,Smuggling,,,,XgtE
+crime,d8,6,Kidnapping,,,,XgtE
+crime,d8,7,Extortion,,,,XgtE
+crime,d8,8,Counterfeiting,,,,XgtE
+punishment,d12,1-3,You did not commit the crime and were exonerated after being accused.,,,,XgtE
+punishment,d12,4-6,"You committed the crime or helped do so, but nonetheless the authorities found you not guilty.",,,,XgtE
+punishment,d12,7-8,You were nearly caught in the act. You had to flee and are wanted in the community where the crime occured.,,,,XgtE
+punishment,d12,9-12,"You were caught and convicted. You spent time in jail, chained to an oar, or performing hard labor. You served a sentence of 1d4 years or succeeded in escaping after that much time.",,,,XgtE
+arcane,d10,1,You were charmed or frightened by a spell.,,,,XgtE
+arcane,d10,2,You were injured by the effect of a spell.,,,,XgtE
+arcane,d10,3,"You witnessed a powerful spell being cast by a cleric, a druid, a sorcerer, a warlock or a wizard.",,,,XgtE
+arcane,d10,4,You drank a potion (of the DM's choice).,,,,XgtE
+arcane,d10,5,You found a spell scroll (of the DM's choice) and succeeded in casting the spell it contained.,,,,XgtE
+arcane,d10,6,You were affected by teleportation magic.,,,,XgtE
+arcane,d10,7,You turned invisible for a time.,,,,XgtE
+arcane,d10,8,You identified an illusion for what it was.,,,,XgtE
+arcane,d10,9,You saw a creature being conjured by magic.,,,,XgtE
+arcane,d10,10,"Your fortune was read by a diviner. Roll twice on the Life Events table, but don't apply the results. Instead, the DM picks one event as a portent of your future (which might or micht not come true).",,Divination,,XgtE
+weird,d12,1,You were turned into a toad and remained in that form for ld4 weeks. ,,,,XgtE
+weird,d12,2,You were petrified and remained a stone statue for a time until someone freed you. ,,,,XgtE
+weird,d12,3,"You were enslaved by a hag, a satyr, or some other being and lived in that creature's thrall for ld6 years. ",,,,XgtE
+weird,d12,4,A dragon held you as a prisoner for ld4 months until adventurers killed it. ,,,,XgtE
+weird,d12,5,"You were taken captive by a race of evil humanoids such as drow, kuo-toa, or quaggoths. You lived as a slave in the Underdark until you escaped. ",,,,XgtE
+weird,d12,6,You served a powerful adventurer as a hireling. You have only recently left that service. Use the supple mental tables and work with your DM to determine the basic details about yo ur former employer. ,,Adventurer,,XgtE
+weird,d12,7,You went insane for ld6 years and recently re gained your sanity. A tic or some other bit of odd behavior might linger. ,,,,XgtE
+weird,d12,8,A lover of yours was secretly a silver dragon. ,,lover,,XgtE
+weird,d12,9,"You were captured by a cult and nearly sacrificed on an altar to the fo ul being the cultists served. You escaped, but you fear they will find you. ",,,,XgtE
+weird,d12,10,"You met a demigod, an archdevil, an archfey, a de mon lord, or a titan, and you lived to tell the tale. ",,,,XgtE
+weird,d12,11,You were swallowed by a giant fish and spent a month in its gullet before you escaped. ,,,,XgtE
+weird,d12,12,"A powerful being granted you a wish, but you squandered it on something frivolous. ",,,,XgtE
 Dhampir,d12,1,You made the choice to become a Dhampir and transitioned with the help of your Sire.,,Sire,,CUSTOM
 Dhampir,d12,2-9,"You were savagely attacked by a stranger, and upon waking went through the transformation process alone.",,,,CUSTOM
 Dhampir,d12,10-11,You were turned into a Dhampir against your will.,,Sire,,CUSTOM
