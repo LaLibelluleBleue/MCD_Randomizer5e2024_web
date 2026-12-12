@@ -64,7 +64,7 @@ atexit.register(_pause)
 atexit.register(_writelog)   # runs first: the log is saved before the "Press Enter" prompt
 
 APP = "Randomizer5e2024"
-VERSION = "1.5"
+VERSION = "1.5.1"
 IMMORTAL_SCALE = 1000   # years used to scale ages of species whose lifespan is "immortal" (display only; they never die of old age)
 
 here = pathlib.Path(__file__).resolve().parent

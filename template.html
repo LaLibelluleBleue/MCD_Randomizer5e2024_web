@@ -116,9 +116,10 @@ function npc(c,rel,o,lg){
  p.status=st;
  if(/^Dead/.test(st)){
   const a=ageOf(s),adult=p.h<11?0.3:a[0];let dR;
-  if(/old age/i.test(st))dR=Math.min(p.R,a[1]*(0.9+0.15*Math.random()));
+  const lo=o.bornAfter!=null?Math.max(adult,p.R-o.bornAfter):adult;
+  if(/old age/i.test(st))dR=Math.max(lo,Math.min(p.R,a[1]*(0.9+0.15*Math.random())));
   else if(o.diedAgo!=null)dR=p.R-o.diedAgo;
-  else{const lo=o.bornAfter!=null?Math.max(adult,p.R-o.bornAfter):adult,agoMax=Math.max(0,Math.min(p.R-lo,o.agoMax!=null?o.agoMax:1e9));dR=p.R-Math.random()*agoMax}
+  else{const agoMax=Math.max(0,Math.min(p.R-lo,o.agoMax!=null?o.agoMax:1e9));dR=p.R-Math.random()*agoMax}
   dR=Math.max(0.1,Math.min(p.R,dR));p.deathR=dR;p.deathAge=Math.max(0,Math.round(dR));p.lab=lab(toStage(dR,s));
  }
  return p;
@@ -148,7 +149,7 @@ function events(c,n,lg,ppl,imp,K,lone,TR){
  const dry=()=>{const et=bt("eventtype",lg,0,"divination event type");if(et.tag==="love")return et.txt+": a romantic relationship begins or changes";
   const r=bt(et.tag,lg,0,"divination "+et.txt);let t=r.txt;if(CHAIN[et.tag])t+=" "+bt(CHAIN[et.tag],lg,0,"divination "+CHAIN[et.tag]).txt;return et.txt+": "+t};
  for(let i=1;i<=n;i++){
-  const et=bt("eventtype",lg,0,"life event "+i+" type"),k=et.tag,lo0=k=="love"?Math.min(c.h,16):8,lo=amnE&&c.ht!=null?Math.max(lo0,Math.min(c.ht,c.h)):lo0;
+  const et=bt("eventtype",lg,0,"life event "+i+" type"),k=et.tag,lo0=k=="love"?Math.min(c.h,18):8,lo=amnE&&c.ht!=null?Math.max(lo0,Math.min(c.ht,c.h)):lo0;
   const eh=lo+Math.floor(Math.random()*(c.h-lo+1)),rs=[];
   if(k!="love"){rs.push(bt(k,lg,0,et.txt+" result"));if(CHAIN[k])rs.push(bt(CHAIN[k],lg,0,CHAIN[k]))}
   ev.push({et,k,eh,rs});
@@ -212,7 +213,7 @@ function events(c,n,lg,ppl,imp,K,lone,TR){
    else{
     const child=wed&&cur().length>0&&!(K&&K.kids&&K.kids.length)&&coin("Later love event: a child with a current partner rather than a new lover");
     if(child){const x=cur()[rnd(cur().length)-1],cs=x.same?null:childSp(c.spn,x.p.spn);
-     if(cs){const kd=mk("Child",{spn:cs,sex:sexFor(),R:Math.max(0.2,c.R-yrs(c,e.eh)),lin:cs==c.spn?c.lin:linFor(cs),share:true});kd.other=x.p.id;text="You had a child with "+x.p.name+"."}
+     if(cs&&x.p.R-Math.max(0.2,c.R-yrs(c,e.eh))>=toYr(18,x.p.spn)-0.01){const kd=mk("Child",{spn:cs,sex:sexFor(),R:Math.max(0.2,c.R-yrs(c,e.eh)),lin:cs==c.spn?c.lin:linFor(cs),share:true});kd.other=x.p.id;text="You had a child with "+x.p.name+"."}
      else{lg.push("No child possible for this couple");text="You and "+x.p.name+" hoped for a child, but this couple could not have one."}
     }else if(cur().length&&coin("New lover kept secret from the current partner")){partner("Secret lover");text="You began a secret affair."}
     else{const exs=cur();exs.forEach(x=>{x.p.rel=/Spouse/.test(x.p.rel)?"Ex-spouse":"Ex-lover"});const sp=wed&&coin("New partner: marriage rather than dating");partner(sp?"Spouse":"Lover");
@@ -293,26 +294,36 @@ function backstory0(c,inh,K,lone){
   while(((!known&&["both","mother","father"].includes(fm.tag))||(KP&&["mother","father"].includes(fm.tag)))&&n++<30)fm=bt("family",lg,0,"raised by (re-roll: parents unknown)");
   let ab=null,abw="";
   if(known&&(fm.tag=="mother"||fm.tag=="father")){ab=bt("absent",lg,0,"absent parent");abw=fm.tag=="mother"?"Father":"Mother"}
-  if(KP)ppl.push(...K.parents.map(p=>Object.assign({},p)));
-  if(known&&!KP){
-   const sp=PP;
-   [["Mother","F",sp[0]],["Father","M",sp[1]]].forEach(([rel,sex,s])=>ppl.push(npc(c,rel,{spn:s,sex,R:c.R+toYr(18+rnd(12),s),bornAfter:c.R,diedAgo:abw==rel&&ab&&ab.val=="Dead"?Math.max(0.3,c.R-toYr(1+rnd(12),bsp(c))):undefined,share:true,lin:s==bsp(c)?bln(c):linFor(s),status:abw==rel?ab.val:null},lg)));
+  // Siblings are planned first, so that the parents can be placed older than the eldest child (and not too old for the youngest).
+  const sibPlan=[],sl=[];let sb={txt:"",val:"0"},sn={p:[0],t:0};
+  if(!KS){sb=bt("siblings",lg);sn=dice(sb.val);lg.push("Number of siblings: "+sb.val+" = "+sn.p.join("+")+" = "+sn.t)}
+  const gmin=Math.min(...[...new Set(PP)].map(yps));   // gaps follow the faster-ageing parent, so both parents stay within their fertile years
+  for(let i=1;i<=sn.t;i++){
+   const bo=bt("birthorder",lg,0,"sibling "+i+" birth order"),sx=sexFor(),ss=childSp(PP[0],PP[1])||bsp(c),gy=rnd(6)*gmin;
+   sibPlan.push({bo,sx,ss,R:bo.tag=="twin"?c.R:bo.tag=="older"?c.R+gy:Math.max(0.2,c.R-gy)});
   }
-  const kin=fm.tag;
+  const kidR=[c.R,...sibPlan.map(x=>x.R),...(KS?K.sibs.map(p=>Rof(p)):[])],oldestR=Math.max(...kidR),youngestR=Math.min(...kidR);
+  const par=[];
+  if(KP)K.parents.forEach(p=>{const q=Object.assign({},p);ppl.push(q);par.push(q)});
+  if(known&&!KP){
+   [["Mother","F",PP[0]],["Father","M",PP[1]]].forEach(([rel,sex,s])=>{
+    const lower=oldestR+toYr(18,s),upper=youngestR+toYr(rel=="Mother"?45:60,s);
+    const R=Math.min(Math.max(lower,oldestR+toYr(18+rnd(12),s)),Math.max(lower,upper));
+    const p=npc(c,rel,{spn:s,sex,R,bornAfter:youngestR,diedAgo:abw==rel&&ab&&ab.val=="Dead"?Math.max(0.02,Math.min(c.R-toYr(1+rnd(12),bsp(c)),youngestR*0.9)):undefined,share:true,lin:s==bsp(c)?bln(c):linFor(s),status:abw==rel?ab.val:null},lg);
+    ppl.push(p);par.push(p)});
+  }
+  const kin=fm.tag,side=()=>par.length?par[rnd(par.length)-1]:null;
   if(kin=="adoption"){const ao=outSp(c,"Adoption");lg.push("Adoptive family species: "+(ao.spn==bsp(c)?"same as yours":ao.spn));
    [["Adoptive mother","F"],["Adoptive father","M"]].forEach(([rel,sex])=>ppl.push(npc(c,rel,{spn:ao.spn,lin:ao.lin,sex,R:c.R+toYr(18+rnd(12),ao.spn),share:true},lg)))}
-  if(kin=="grandparent"){const ks=PP[rnd(2)-1];ppl.push(npc(c,"Grandparent",{spn:ks,lin:ks==bsp(c)?bln(c):linFor(ks),sex:sexFor(),R:c.R+2*toYr(18+rnd(12),ks),share:true},lg))}
-  if(kin=="relative"){const sx=sexFor(),ks=PP[rnd(2)-1];ppl.push(npc(c,sx=="M"?"Uncle":sx=="F"?"Aunt":"Aunt or uncle",{spn:ks,lin:ks==bsp(c)?bln(c):linFor(ks),sex:sx,R:Math.max(c.R+toYr(16,ks),c.R+toYr(18+rnd(12),ks)+(rnd(11)-6)*yps(ks)),share:true},lg))}
+  if(kin=="grandparent"){const sp0=side(),ks=sp0?sp0.spn:PP[rnd(2)-1];ppl.push(npc(c,"Grandparent",{spn:ks,lin:ks==bsp(c)?bln(c):linFor(ks),sex:sexFor(),R:(sp0?Rof(sp0):c.R+toYr(18+rnd(12),ks))+toYr(18+rnd(12),ks),share:true},lg))}
+  if(kin=="relative"){const sx=sexFor(),sp0=side(),ks=sp0?sp0.spn:PP[rnd(2)-1],base=sp0?Rof(sp0):c.R+toYr(18+rnd(12),ks);
+   ppl.push(npc(c,sx=="M"?"Uncle":sx=="F"?"Aunt":"Aunt or uncle",{spn:ks,lin:ks==bsp(c)?bln(c):linFor(ks),sex:sx,R:Math.max(c.R+toYr(18,ks),base+(rnd(11)-6)*yps(ks)),share:true},lg))}
   if(kin=="mentor"){const mo=outSp(c,"Mentor");lg.push("Mentor species: "+(mo.spn==c.spn?"same":"different ("+mo.spn+")"));ppl.push(npc(c,"Mentor",{spn:mo.spn,lin:mo.lin,att:"Friendly"},lg))}
-  let sb=KS?{txt:"",val:"0"}:bt("siblings",lg),sn=KS?{p:[0],t:0}:dice(sb.val);const sl=[];
-  if(!KS)lg.push("Number of siblings: "+sb.val+" = "+sn.p.join("+")+" = "+sn.t);
   if(KS){K.sibs.forEach(p=>{ppl.push(Object.assign({},p));sl.push(p)});lg.push("Siblings already exist in the entourage: "+(sl.length||"none")+" (not generated again).")}
-  for(let i=1;i<=sn.t;i++){
-   const bo=bt("birthorder",lg,0,"sibling "+i+" birth order"),sx=sexFor(),ss=childSp(PP[0],PP[1])||bsp(c);
-   const gy=rnd(6)*yps(PP[0]),R=bo.tag=="twin"?c.R:bo.tag=="older"?c.R+gy:Math.max(0.2,c.R-gy);
-   const w=sx=="M"?"brother":sx=="F"?"sister":"sibling";
-   const p=npc(c,(bo.tag=="twin"?"Twin ":bo.tag=="older"?"Older ":"Younger ")+w,{sex:sx,R,share:true,spn:ss,lin:ss==bsp(c)?bln(c):linFor(ss)},lg);ppl.push(p);sl.push(p);
-  }
+  sibPlan.forEach(x=>{
+   const w=x.sx=="M"?"brother":x.sx=="F"?"sister":"sibling";
+   const p=npc(c,(x.bo.tag=="twin"?"Twin ":x.bo.tag=="older"?"Older ":"Younger ")+w,{sex:x.sx,R:x.R,share:true,spn:x.ss,lin:x.ss==bsp(c)?bln(c):linFor(x.ss)},lg);ppl.push(p);sl.push(p);
+  });
   const ls=bt("lifestyle",lg),ch=bt("childhome",lg,+ls.val||0,"childhood home");
   F={bp,pr,ptxt,fm,ab,abw,ls,ch};sibTxt=sibLine(c,sl);
  }
