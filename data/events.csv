@@ -12,7 +12,7 @@ eventtype,d100,86-90,War,,war,,XgtE
 eventtype,d100,91-95,Crime,,crime,,XgtE
 eventtype,d100,96-99,Arcane matter,,arcane,,XgtE
 eventtype,d100,100,Weird event,,weird,,XgtE
-tragedy,d12,1-2,A family member of close friend died. Roll on the Cause of Death supplemental table to find out how.,,died,,XgtE
+tragedy,d12,1-2,A family member or close friend died. Roll on the Cause of Death supplemental table to find out how.,,died,,XgtE
 tragedy,d12,3,"A friendship ended bitterly, and the other person is now hostile to you. The cause might have been a misunderstanding or something you or the former friend did.",,enemy,,XgtE
 tragedy,d12,4,"You lost all your posessions in a disaster, and you had to rebuild your life.",,lostall,,XgtE
 tragedy,d12,5,"You were imprisoned for a crime you didn't commit and spent 1d6 years at hard labor, in jail or shackled to an oar in a slave galley.",,,,XgtE
@@ -22,7 +22,7 @@ tragedy,d12,8,"A terrible blight in your home community caused crops to fail, an
 tragedy,d12,9,"You did something that brought terrible shame to you in the eyes of your family. You might have been involved in a scandal, dabbled in dark magic, or offended someone important. The attitude of your family members toward you becomes indifferent at best, though they might eventually forgive you. ",,shame,,XgtE
 tragedy,d12,10,"For a reason you were never told, you were exiled from your community. You then either wandered in the wi lderness for a time or promptly found a new place to live. ",,,,XgtE
 tragedy,d12,11,"A romantic relationship ended. Roll a d6. An odd number means it ended with bad feelings, while an even number means it ended amicably. ",,ex,,XgtE
-tragedy,d12,12,"A  current or prospective romantic partner of yours died. Roll on the Cause of Death supplemental table to find out how. If the result is murder, roll a dl2. On a l , you were responsible, whether directly or indirectly. ",,deadlover,,XgtE
+tragedy,d12,12,"A  current or prospective romantic partner of yours died. Roll on the Cause of Death supplemental table to find out how. If the result is murder, roll a d12. On a 1, you were responsible, whether directly or indirectly. ",,deadlover,,XgtE
 boon,d10,1,A friendly wizard gave you a spell scroll containing one cantrip (of the DM's choice).,Spell Scroll (Cantrip),getitem,,XgtE
 boon,d10,2,"You saved the life of a commoner, who now owes you a life of debt. This individual accompanies you on your travels and performs mundane tasks for you, but will leave if neglected, abused or imperiled. Determine the details about this character by using the supplemental tables and working with your DM.",,follower,,XgtE
 boon,d10,3,You found a riding horse.,Riding Horse,getitem,,XgtE
@@ -33,12 +33,6 @@ boon,d10,7,"You once performed a service for a local temple. The next time you v
 boon,d10,8,"A friendly alchemist gifted you with a potion of healing or a flask of acid, as you choose.",Potion of Healing or Flask of Acid,getitem,,XgtE
 boon,d10,9,You found a treasure map.,Treasure Map,getitem,,XgtE
 boon,d10,10,A distant relative left you a stippend that enables you to live at a comfortable lifestyle for years.,2d20,,,CUSTOM
-love,d10,1-2,"You fell in love, but it ended in heartbreak.",,ex,,CUSTOM
-love,d10,3-4,You fell in love and are still together.,,lover,,CUSTOM
-love,d10,5-6,You married and built a life together.,,spouse,,CUSTOM
-love,d10,7,You lost the love of your life.,,lost,,CUSTOM
-love,d10,8-9,You had a child with someone you loved.,,child,,CUSTOM
-love,d10,10,A secret romance shaped your life.,,lover,,CUSTOM
 enemy,d6,1,You made an enemy of a rival you once humiliated.,,enemy,,CUSTOM
 enemy,d6,2,A jealous former friend now works against you.,,enemy,,CUSTOM
 enemy,d6,3,A creditor holds a grudge against you.,,enemy,,CUSTOM
@@ -78,7 +72,7 @@ adventure,d100,91-99,You found a considerable amount of treasure on your adventu
 adventure,d100,100,You came across a common magic item (of the DM's choice).,,item,,XgtE
 supernatural,d100,1-5,You were ensorcelled by a fey and enslaved for 1d6 years before you escaped.,,,,XgtE
 supernatural,d100,6-10,You saw a demon and ran away before it could do anything to you.,,,,XgtE
-supernatural,d100,11-15,"A devil temted you. Make a DC 10 Wisdom saving throw. On a failed save, your alignment shifts one step towards evil (if it is not evil already), and you start the game with an additional 1d20+50 gp.",1d20+50,,,XgtE
+supernatural,d100,11-15,"A devil tempted you. Make a DC 10 Wisdom saving throw. On a failed save, your alignment shifts one step towards evil (if it is not evil already), and you start the game with an additional 1d20+50 gp.",,,,XgtE
 supernatural,d100,16-20,"You woke one morning miles from your home, with no idea how you got there.",,,,XgtE
 supernatural,d100,21-30,You visited a holy site and felt the presence of the divine there.,,,,XgtE
 supernatural,d100,31-40,"You witnessed a falling red star, a face appearing in the frost, or some other bizarre happening. You are certain that it was an omen of some sort.",,,,XgtE
@@ -98,12 +92,6 @@ war,d12,5-7,"You suffered only minor injuries, and the wounds all healed without
 war,d12,8-9,"You survived the battle, but you suffer from terrible nightmares in which you relive the experience.",,,,XgtE
 war,d12,10-11,"You escaped the battle unscathed, though many of your friends were injured or lost. ",,,,XgtE
 war,d12,12,You acquitted yourself well in battle and are re membered as a hero. You might have received a medal for your bravery. ,,,,XgtE
-warout,d12,1-2,Your side lost and you barely escaped.,,,Old injury or scar (the DM decides).,CUSTOM
-warout,d12,3-4,It ended in a bitter stalemate.,,,,CUSTOM
-warout,d12,5-8,"Your side won, at a cost.",,,,CUSTOM
-warout,d12,9-10,You were decorated.,,,Gain a medal or token of recognition.,CUSTOM
-warout,d12,11,You deserted.,,,,CUSTOM
-warout,d12,12,You became a legend in your unit.,,,,CUSTOM
 crime,d8,1,Murder,,,,XgtE
 crime,d8,2,Theft,,,,XgtE
 crime,d8,3,Burglary,,,,XgtE
@@ -119,20 +107,20 @@ punishment,d12,9-12,"You were caught and convicted. You spent time in jail, chai
 arcane,d10,1,You were charmed or frightened by a spell.,,,,XgtE
 arcane,d10,2,You were injured by the effect of a spell.,,,,XgtE
 arcane,d10,3,"You witnessed a powerful spell being cast by a cleric, a druid, a sorcerer, a warlock or a wizard.",,,,XgtE
-arcane,d10,4,You drank a potion (of the DM's choice).,,,,XgtE
-arcane,d10,5,You found a spell scroll (of the DM's choice) and succeeded in casting the spell it contained.,,,,XgtE
+arcane,d10,4,You drank a potion (of the DM's choice).,,getitem,,XgtE
+arcane,d10,5,You found a spell scroll (of the DM's choice) and succeeded in casting the spell it contained.,,getitem,,XgtE
 arcane,d10,6,You were affected by teleportation magic.,,,,XgtE
 arcane,d10,7,You turned invisible for a time.,,,,XgtE
 arcane,d10,8,You identified an illusion for what it was.,,,,XgtE
 arcane,d10,9,You saw a creature being conjured by magic.,,,,XgtE
-arcane,d10,10,"Your fortune was read by a diviner. Roll twice on the Life Events table, but don't apply the results. Instead, the DM picks one event as a portent of your future (which might or micht not come true).",,Divination,,XgtE
-weird,d12,1,You were turned into a toad and remained in that form for ld4 weeks. ,,,,XgtE
+arcane,d10,10,"Your fortune was read by a diviner. Roll twice on the Life Events table, but don't apply the results. Instead, the DM picks one event as a portent of your future (which might or might not come true).",,Divination,,XgtE
+weird,d12,1,You were turned into a toad and remained in that form for 1d4 weeks. ,,,,XgtE
 weird,d12,2,You were petrified and remained a stone statue for a time until someone freed you. ,,,,XgtE
-weird,d12,3,"You were enslaved by a hag, a satyr, or some other being and lived in that creature's thrall for ld6 years. ",,,,XgtE
-weird,d12,4,A dragon held you as a prisoner for ld4 months until adventurers killed it. ,,,,XgtE
+weird,d12,3,"You were enslaved by a hag, a satyr, or some other being and lived in that creature's thrall for 1d6 years. ",,,,XgtE
+weird,d12,4,A dragon held you as a prisoner for 1d4 months until adventurers killed it. ,,,,XgtE
 weird,d12,5,"You were taken captive by a race of evil humanoids such as drow, kuo-toa, or quaggoths. You lived as a slave in the Underdark until you escaped. ",,,,XgtE
 weird,d12,6,You served a powerful adventurer as a hireling. You have only recently left that service. Use the supple mental tables and work with your DM to determine the basic details about yo ur former employer. ,,Adventurer,,XgtE
-weird,d12,7,You went insane for ld6 years and recently re gained your sanity. A tic or some other bit of odd behavior might linger. ,,,,XgtE
+weird,d12,7,You went insane for 1d6 years and recently re gained your sanity. A tic or some other bit of odd behavior might linger. ,,,,XgtE
 weird,d12,8,A lover of yours was secretly a silver dragon. ,,lover,,XgtE
 weird,d12,9,"You were captured by a cult and nearly sacrificed on an altar to the fo ul being the cultists served. You escaped, but you fear they will find you. ",,,,XgtE
 weird,d12,10,"You met a demigod, an archdevil, an archfey, a de mon lord, or a titan, and you lived to tell the tale. ",,,,XgtE
