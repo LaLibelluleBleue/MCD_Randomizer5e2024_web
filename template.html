@@ -35,6 +35,24 @@ button.sm2{padding:6px 10px;margin:0 4px 0 0;font-size:.85em}
 .pn{flex:0 0 100%;scroll-snap-align:start;min-width:0}
 @media(min-width:1000px){main{max-width:1200px}#panels{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);overflow:visible}#bar{display:none!important}}
 @media print{button{display:none}body{background:#fff;color:#000}.card{border:0}.pb{break-before:page}}
+button.pdfb{background:#7a4a80;color:#fff}
+#sheet{display:none}
+@page{size:letter portrait;margin:.6in}
+@media print{body.ps{background:#fff;color:#000}body.ps>*:not(#sheet){display:none!important}body.ps #sheet{display:flex;flex-direction:column;box-sizing:border-box;min-height:9.75in;border:1.6pt solid #000;padding:.12in .45in .12in;box-decoration-break:clone;-webkit-box-decoration-break:clone;color:#000;background:#fff;font-family:Georgia,"Times New Roman",serif}
+#sheet .pn{font-size:30pt;font-weight:bold;text-align:center;margin:.08in 0 .08in;line-height:1.1;flex:none}
+#sheet .pr{margin:.02in .9in .08in;border-top:2pt solid #000;border-bottom:.8pt solid #000;height:3pt;position:relative;flex:none}
+#sheet .pr:after{content:"";position:absolute;left:50%;top:50%;width:9pt;height:9pt;background:#000;transform:translate(-50%,-50%) rotate(45deg)}
+#sheet .ps1{text-align:center;font-size:12.5pt;font-weight:bold;margin:2pt 0}
+#sheet .ps2{text-align:center;font-size:10.5pt;margin:1pt 0 2pt}
+#sheet .sh{font-variant:small-caps;font-weight:bold;letter-spacing:.07em;font-size:11.5pt;border-bottom:1pt solid #000;margin:.13in 0 .06in;padding-bottom:1pt;break-after:avoid}
+#sheet .tx{font-size:10pt;line-height:1.3;margin:0 0 3.5pt;orphans:3;widows:3}
+#sheet .pp{font-size:10pt;line-height:1.3;margin:0 0 3pt;break-inside:avoid}
+#sheet .adv{color:#000;font-style:italic}
+#sheet .ar{margin-top:auto;padding-top:.1in;break-inside:avoid}
+#sheet .ar .sh{text-align:center;margin-top:0}
+#sheet .ab{display:flex;gap:.14in;justify-content:center}
+#sheet .ab div{flex:1;max-width:1in;border:1.8pt solid #000;border-radius:.1in;text-align:center;font-size:20pt;font-weight:bold;padding:.05in 0}
+#sheet .ft{text-align:center;font-size:7.5pt;margin-top:.05in}}
 </style></head><body><main><h1>Randomizer5e2024</h1><div id="bar" hidden><span class="tabs"><button id="t1" class="tab on">Character</button><button id="t2" class="tab">Entourage</button></span></div>
 <div id="panels"><div id="app" class="pn"></div><div id="ent" class="pn" style="display:none"></div></div><p id="ver" style="color:var(--mut);font-size:12px"></p></main>
 <script>
@@ -111,9 +129,9 @@ function npc(c,rel,o,lg){
   p.align=bt("alignment",lg,0,rel+" alignment").txt}
  p.att=o.att||bt("attitude",lg,0,rel+" attitude").txt;
  let st=o.status;
- if(!st){if(p.h>HL()&&!IMM(s))st="Dead (old age)";else{const r=bt("status",lg,0,rel+" status");st=r.tag=="dead"?"Dead":r.tag=="missing"?"Missing":r.txt}}
+ if(!st){if(p.R>ageOf(s)[1]&&!IMM(s))st="Dead (old age)";else{const r=bt("status",lg,0,rel+" status");st=r.tag=="dead"?"Dead":r.tag=="missing"?"Missing":r.txt}}
  if(st=="Dead"){let dc=bt("deathcause",lg,0,rel+" cause of death"),z=0;while(IMM(s)&&/old age|natural/i.test(dc.txt)&&z++<30)dc=bt("deathcause",lg,0,rel+" cause of death (re-roll)");st="Dead ("+dc.txt+")"}
- p.status=st;
+ p.status=st;p.ba=o.bornAfter;
  if(/^Dead/.test(st)){
   const a=ageOf(s),adult=p.h<11?0.3:a[0];let dR;
   const lo=o.bornAfter!=null?Math.max(adult,p.R-o.bornAfter):adult;
@@ -185,8 +203,8 @@ function events(c,n,lg,ppl,imp,K,lone,TR){
    text+=" (d20 = "+roll+": "+(fail?"failed":"passed")+")";
    if(fail){const old=c.align;if(SHIFT[old])c.align=SHIFT[old];fx.push({eh:e.eh,text:"Age "+age+": alignment shifted one step towards evil ("+old+" to "+c.align+")."});gold.push({amount:+devil[3],age})}}
   // tags
-  const acq=(rel,sp)=>mk(rel,Object.assign({adv:0.5},sp?{spn:sp,lin:linFor(sp)}:spx("Important contact")));
-  if(has("sire"))acq("Sire","Dhampir");if(has("hag"))acq("Hag","Hexblood");if(has("alpha"))acq("Alpha","Lupin");if(has("necromancer"))acq("Necromancer");
+  const acq=(rel,sp,kind)=>mk(rel,Object.assign({adv:0.5},sp?{spn:sp,lin:linFor(sp)}:spx(kind||"Important contact")));
+  if(has("sire"))acq("Sire","Dhampir");if(has("hag"))acq("Hag","Hexblood");if(has("alpha"))acq("Alpha","Lupin");if(has("necromancer"))acq("Necromancer",null,"Necromancer");
   if(has("friend"))mk("Friend",Object.assign({att:"Friendly",adv:true},spx("Friend")));
   if(has("enemy"))mk("Enemy",Object.assign({att:"Hostile",adv:true},spx("Enemy")));
   if(has("important"))mk("Important contact",Object.assign({occ:r.val,adv:0.5},spx("Important contact")));
@@ -245,11 +263,22 @@ function sibLine(c,L){
 function pickInit(cur){const t=D.species.filter(x=>x[0]!=cur&&!(D.turn&&D.turn[x[0]]>0));const sp=pick(t.length?t:D.species,rnd(100))[0];return{spn:sp,lin:linFor(sp)}}
 // What species can a child of this couple be? Rows in offspring.csv; otherwise the couple's own species (same species) or none.
 function childSp(a,b){const r=(D.off||[]).filter(x=>(x[0]==a&&x[1]==b)||(x[0]==b&&x[1]==a));if(r.length)return pick(r.map(x=>[x[2],x[3]]),rnd(100))[0];if(D.made&&(D.made.includes(a)||D.made.includes(b)))return null;return a==b?a:null}
-const oddsOf=k=>D.odds&&D.odds[k]!=null?D.odds[k]:({Friend:60,Enemy:50,"Important contact":40,Mentor:50,Adoption:50}[k]??100);
+const oddsOf=k=>D.odds&&D.odds[k]!=null?D.odds[k]:({Friend:60,Enemy:50,"Important contact":40,Mentor:50,Adoption:50,Necromancer:0}[k]??100);
 function outSp(c,kind){
  const pct=oddsOf(kind);let s=c.spn;
  if(rnd(100)>pct){const t=D.species.filter(x=>x[0]!=c.spn);if(t.length)s=pick(t,rnd(100))[0]}
  return{spn:s,lin:linFor(s)};
+}
+// Final verification: nobody alive may be older than the lifespan of their species (immortals excepted).
+function lifeCheck(c,ppl,lg,label){
+ let fixed=0,n=0;
+ for(const p of ppl){if(p.R==null)continue;n++;const a=ageOf(p.spn);
+  if(!a[2]&&p.R>a[1]&&!/^Dead/.test(p.status)){
+   const lo=Math.max(a[0],p.ba!=null?p.R-p.ba:0),dR=Math.max(lo,Math.min(p.R,a[1]*(0.9+0.15*Math.random())));
+   p.status="Dead (old age)";p.deathR=dR;p.deathAge=Math.max(0,Math.round(dR));p.lab=lab(toStage(dR,p.spn));fixed++;
+   lg.push("Lifespan check: "+p.name+" ("+p.spn+") would be "+p.age+", beyond a lifespan of "+Math.round(a[1])+": now dead of old age at "+p.deathAge)}}
+ lg.push("Lifespan check ("+label+"): "+n+" people checked, "+(fixed?fixed+" adjusted":"all within their species' lifespan, or already dead")+".");
+ return fixed;
 }
 function brk(h){let b=D.bt.agebracket[0];for(const r of D.bt.agebracket)if(h>=+r.tag.split("-")[0])b=r;return b}
 // c = the character (main toon or a developed entourage member). inh = inherited family facts (for siblings).
@@ -263,6 +292,7 @@ function backstory0(c,inh,K,lone){
  c.h=a.h;c.bracket=a.b.txt;
  if(c.init&&c.ht==null){const lo=Math.min(c.h,16);c.ht=lo+Math.floor(Math.random()*(c.h-lo+1))}
  if(!c.keep||c.R==null){c.R=yrs(c,c.h);c.age=Math.max(1,Math.round(c.R))}
+ if(!IMM(c.spn)&&c.R>ageOf(c.spn)[1]){lg.push("Lifespan check: the character's age ("+Math.round(c.R)+") was above the lifespan of "+c.spn+" ("+Math.round(ageOf(c.spn)[1])+"); it was lowered just below it.");c.R=ageOf(c.spn)[1]*0.97;c.age=Math.max(1,Math.round(c.R))}
  const ne=dice(a.b.val);lg.push("Number of life events: "+a.b.val+" = "+ne.p.join("+")+" = "+ne.t);
  if(!c.align)c.align=bt("alignment",lg,0,"alignment").txt;
  let TR=null;
@@ -339,7 +369,9 @@ function backstory0(c,inh,K,lone){
   B.push("Childhood: "+F.ls.txt+" "+F.ch.txt+(cm?" "+cm.txt:""));
  }
  if(K){ppl.push(...K.kids.map(p=>Object.assign({},p)));ppl.push(...K.partners.map(p=>Object.assign({},p)));if(K.kids.length||K.partners.length)lg.push("Children and partners already exist in the entourage (not generated again).")}
+ lifeCheck(c,ppl,lg,"family and relatives");
  const ev=events(c,ne.t,lg,ppl,imp,K,lone,TR);
+ lifeCheck(c,ppl,lg,"final");
  B.push("Life events:\n"+ev.join("\n"));
  return{bio:B.join("\n\n"),people:ppl,imp,events:ne.t,fam:F};
 }
@@ -351,8 +383,9 @@ function renderBS(c){renderBS0(c);renderEnt()}
 function renderBS0(c){
  const al=$("al");if(al&&c.align&&c===MAIN)al.textContent=c.align;
  const b=$("bs");
- if(!c.bs){b.innerHTML='<div class="card"><h2>Backstory</h2><button id="gb">Generate backstory</button></div>';$("gb").onclick=()=>{c.bs=backstory(c);renderBS(c)};return}
- b.innerHTML='<div class="card"><h2>Biography</h2><textarea id="bio" rows="14" style="width:100%;box-sizing:border-box;font:inherit"></textarea></div><div class="card"><h2>People you know</h2>'+c.bs.people.map(p=>'<p>'+plh(p)+'</p>').join("")+'</div><div class="card"><h2>Effects on your character sheet</h2><p class="sub">'+(c.bs.imp.length?c.bs.imp.map(esc).join("<br>"):"Nothing from your life events.")+'</p></div><button id="rg" class="alt">Regenerate backstory</button>';
+ if(!c.bs){b.innerHTML='<div class="card"><h2>Backstory</h2><button id="pdf" class="pdfb">Print PDF</button><button id="gb">Generate backstory</button></div>';$("gb").onclick=()=>{c.bs=backstory(c);renderBS(c)};$("pdf").onclick=()=>printSheet(c,"");return}
+ b.innerHTML='<div class="card"><h2>Biography</h2><textarea id="bio" rows="14" style="width:100%;box-sizing:border-box;font:inherit"></textarea></div><div class="card"><h2>People you know</h2>'+c.bs.people.map(p=>'<p>'+plh(p)+'</p>').join("")+'</div><div class="card"><h2>Effects on your character sheet</h2><p class="sub">'+(c.bs.imp.length?c.bs.imp.map(esc).join("<br>"):"Nothing from your life events.")+'</p></div><button id="pdf" class="pdfb">Print PDF</button><button id="rg" class="alt">Regenerate backstory</button>';
+ $("pdf").onclick=()=>printSheet(c,c.age?c.age+(c.bracket?" ("+c.bracket+")":""):"");
  $("bio").value=c.bs.bio;
  let armed=0;
  $("rg").onclick=()=>{const b=$("rg");
@@ -435,6 +468,27 @@ function newName(c){
  c.fam="";
  if((N.S||[]).length){c.fam=pk(N.S,"family/clan name");nm+=" "+c.fam}
  return nm;
+}
+
+function printSheet(c,agetxt){
+ if($("nm")&&c===MAIN)sync(c);
+ const para=t=>String(t||"").split(/\n\s*\n/).map(x=>'<p class="tx">'+esc(x).replace(/\n/g,"<br>")+'</p>').join("");
+ let h='<div class="pn">'+esc(c.name)+'</div><div class="pr"></div>'
+ +'<div class="ps1">'+esc(c.spn+(c.lin?" ("+c.lin+")":"")+" \u00b7 "+c.cls+(c.bg?" \u00b7 "+c.bg:""))+'</div>'
+ +'<div class="ps2">'+esc([c.sex,c.align,agetxt?"Age "+agetxt:""].filter(Boolean).join(" \u00b7 "))+'</div>';
+ if(c.bs){
+  h+='<div class="sh">Biography</div>'+para(c.bs.bio)
+  +'<div class="sh">People you know</div>'+(c.bs.people.length?c.bs.people.map(p=>'<p class="pp">'+plh(p)+'</p>').join(""):'<p class="pp">No one you know of.</p>')
+  +'<div class="sh">Effects on your character sheet</div><p class="pp">'+(c.bs.imp.length?c.bs.imp.map(esc).join("<br>"):"Nothing from life events.")+'</p>';
+ }
+ h+='<div class="ar"><div class="sh">Random array</div><div class="ab">'+c.arr.map(x=>'<div>'+x+'</div>').join("")+'</div><div class="ft">'+esc(APP)+'</div></div>';
+ let sh=$("sheet");if(!sh){sh=document.createElement("div");sh.id="sheet";document.body.appendChild(sh)}
+ sh.innerHTML=h;document.body.classList.add("ps");
+ const done=()=>{document.body.classList.remove("ps");window.removeEventListener("afterprint",done)};
+ window.addEventListener("afterprint",done);
+ const t=document.title;document.title=(c.name||"character").replace(/[\\/:*?"<>|]+/g,"");
+ try{window.print()}catch(e){done()}
+ setTimeout(()=>{document.title=t},1500);
 }
 
 function sync(c){const nm=$("nm"),v=nm?nm.value.trim():"";if(v&&v!=c.name){c.lg.push("Name changed manually: "+c.name+" -> "+v);c.name=v}
@@ -799,11 +853,12 @@ function showChar(id){
  }else{
   h+='<p class="sub">A sketch. Develop it to roll an origin, a random array and a backstory.</p><button id="dv">Develop this character</button> <button id="dvl" class="alt sm2" title="Roll a backstory that creates no new adventurers">Develop as loner</button></div>';
  }
- app.innerHTML=h+'<button id="bk" class="alt">Back to '+esc(MAIN.name)+'</button><div style="margin-top:6px"><button id="dl" class="alt">Download log</button><button id="cp" class="alt">Copy log</button><button id="again">New character</button> <span id="msg" class="sub"></span></div>';
+ app.innerHTML=h+(rec?'<button id="pdf" class="pdfb">Print PDF</button>':"")+'<button id="bk" class="alt">Back to '+esc(MAIN.name)+'</button><div style="margin-top:6px"><button id="dl" class="alt">Download log</button><button id="cp" class="alt">Copy log</button><button id="again">New character</button> <span id="msg" class="sub"></span></div>';
  bindActs(MAIN);
  const dv=$("dv");if(dv)dv.onclick=()=>{develop(id,owner(id));showChar(id);renderEnt()};
  const dvl=$("dvl");if(dvl)dvl.onclick=()=>{develop(id,owner(id),true);showChar(id);renderEnt()};
  $("bk").onclick=()=>{W.cur="pc";showChar("pc");renderEnt()};
+ const pf=$("pdf");if(pf)pf.onclick=()=>printSheet(rec,r.dead&&r.deathAge!=null?"died at "+r.deathAge+", would be "+r.age:r.age+" ("+rec.bracket+")");
 }
 
 // Hidden test view: open the page with #demo to see a made-up entourage of 28 adventurers.
