@@ -1,0 +1,14 @@
+class,PrefStat1,PrefStat2,PrefStat3
+Barbarian,Strength,Constitution,Any
+Bard,Charisma,Any,Any
+Cleric,Wisdom,Constitution,Any
+Druid,Wisdom,Dexterity,Constitution
+Fighter,Strength,Dexterity,Constitution
+Monk,Dexterity,Wisdom,Constitution
+Paladin,Strength,Charisma,Constitution
+Ranger,Dexterity,Constitution,Wisdom
+Rogue,Dexterity,Constitution,Charisma
+Sorcerer,Charisma,Constitution,Any
+Warlock,Charisma,Any,Any
+Wizard,Intelligence,Any,Any
+Artificer,Intelligence,Constitution,Dexterity
