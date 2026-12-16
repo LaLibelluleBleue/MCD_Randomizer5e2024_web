@@ -64,7 +64,7 @@ atexit.register(_pause)
 atexit.register(_writelog)   # runs first: the log is saved before the "Press Enter" prompt
 
 APP = "Randomizer5e2024"
-VERSION = "1.5.2"
+VERSION = "1.5.3"
 IMMORTAL_SCALE = 1000   # years used to scale ages of species whose lifespan is "immortal" (display only; they never die of old age)
 
 here = pathlib.Path(__file__).resolve().parent
@@ -74,6 +74,7 @@ data = here / "data"
 DEFAULT_FILES = {
     "odds.csv": (["key", "same_species_pct", "note"], [["Friend", 60, "chance (in %) that this kind of person is the same species as the character; otherwise a different species is drawn from the species table"], ["Enemy", 50, ""], ["Important contact", 40, ""], ["Mentor", 50, ""], ["Adoption", 50, "chance that an adoptive family is the same species as the character"], ["Necromancer", 0, "chance that the necromancer who reanimated you is the same species as you (0 = never)"]]),
     "parentage.csv": (["species", "parent_a", "parent_b", "weight", "note"], [["Aasimar", "Aasimar", "Aasimar", 50, "weights are relative"], ["Aasimar", "Aasimar", "Human", 48, ""], ["Aasimar", "Human", "Human", 2, ""], ["Tiefling", "Tiefling", "Tiefling", 50, ""], ["Tiefling", "Tiefling", "Human", 48, ""], ["Tiefling", "Human", "Human", 2, ""], ["Khoravar", "Human", "Elf", 40, ""], ["Khoravar", "Khoravar", "Human", 30, ""], ["Khoravar", "Khoravar", "Elf", 30, ""], ["Kalashtar", "Kalashtar", "Kalashtar", 60, ""], ["Kalashtar", "Kalashtar", "Human", 40, ""]]),
+    "class_stats.csv": (["class", "PrefStat1", "PrefStat2", "PrefStat3"], [["Barbarian", "Strength", "Constitution", "Any"], ["Bard", "Charisma", "Any", "Any"], ["Cleric", "Wisdom", "Constitution", "Any"], ["Druid", "Wisdom", "Dexterity", "Constitution"], ["Fighter", "Strength", "Dexterity", "Constitution"], ["Monk", "Dexterity", "Wisdom", "Constitution"], ["Paladin", "Strength", "Charisma", "Constitution"], ["Ranger", "Dexterity", "Constitution", "Wisdom"], ["Rogue", "Dexterity", "Constitution", "Charisma"], ["Sorcerer", "Charisma", "Constitution", "Any"], ["Warlock", "Charisma", "Any", "Any"], ["Wizard", "Intelligence", "Any", "Any"], ["Artificer", "Intelligence", "Constitution", "Dexterity"]]),
     "offspring.csv": (["parent_a", "parent_b", "child", "weight", "note"], [["Human", "Elf", "Khoravar", 100, "a couple with no row has a child of their own species (same species) or none (different species)"], ["Khoravar", "Human", "Khoravar", 50, ""], ["Khoravar", "Human", "Human", 50, ""], ["Khoravar", "Elf", "Khoravar", 50, ""], ["Khoravar", "Elf", "Elf", 50, ""], ["Aasimar", "Human", "Aasimar", 50, ""], ["Aasimar", "Human", "Human", 50, ""], ["Tiefling", "Human", "Tiefling", 50, ""], ["Tiefling", "Human", "Human", 50, ""], ["Kalashtar", "Human", "Kalashtar", 50, ""], ["Kalashtar", "Human", "Human", 50, ""]]),
 }
 for _fn, (_head, _body) in DEFAULT_FILES.items():
@@ -137,6 +138,21 @@ for r in rows("classes.csv"):
     cls.append({"n": r["class"].strip(), "s": r["source"].strip(),
                 "w": {k: num(r[k]) for k in sp_names if (r.get(k) or "").strip() != ""}})
 
+_STATS = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
+_ABBR = {"str": "Strength", "dex": "Dexterity", "con": "Constitution", "int": "Intelligence", "wis": "Wisdom", "cha": "Charisma"}
+pri = {}
+_pri_warn = []
+if (data / "class_stats.csv").exists():
+    for r in rows("class_stats.csv"):
+        _c = r["class"].strip()
+        _l = []
+        for _k in ("PrefStat1", "PrefStat2", "PrefStat3"):
+            _v = (r.get(_k) or "").strip()
+            _n = next((x for x in _STATS if x.lower() == _v.lower()), _ABBR.get(_v.lower()[:3]) if len(_v) <= 3 else None)
+            if _v and _v.lower() != "any" and not _n:
+                _pri_warn.append("class_stats.csv: '%s' for %s (%s) is not a stat; treated as Any" % (_v, _c, _k))
+            _l.append(_n or "Any")
+        pri[_c] = _l
 bg = [[r["origin"].strip(), num(r["weight"]), r["source"].strip()] for r in rows("origins.csv")]
 sex = [[r["sex"].strip(), num(r["weight"])] for r in rows("sex.csv")]
 
@@ -284,7 +300,7 @@ def rep(line):
 
 rep("Data check (%s)" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
 rep("Data folder: %s" % data)
-_expected = ["species.csv", "lineages.csv", "classes.csv", "origins.csv", "sex.csv", "sources.csv", "backstory.csv", "events.csv", "odds.csv", "parentage.csv", "offspring.csv"]
+_expected = ["species.csv", "lineages.csv", "classes.csv", "origins.csv", "sex.csv", "sources.csv", "backstory.csv", "events.csv", "odds.csv", "class_stats.csv", "parentage.csv", "offspring.csv"]
 for _fn in _expected:
     rep("  %-16s %s" % (_fn, ("found, %d rows" % len(rows(_fn))) if (data / _fn).exists() else "MISSING"))
 _namefiles = sorted(p.name for p in data.glob("names*.csv"))
@@ -297,6 +313,14 @@ for _p in sorted(data.glob("*.csv")):
         rep("  NOT USED: %s (the build only reads the files listed above)" % _p.name)
 rep("Playable species: %d | NPC-only species: %s" % (len(sp_names), ", ".join(sorted(npc_only)) or "none"))
 _okeys = ["Friend", "Enemy", "Important contact", "Mentor", "Adoption", "Necromancer"]
+for _w in _pri_warn:
+    rep("WARNING: " + _w)
+for _c in cls:
+    if _c["n"] not in pri:
+        rep("WARNING: class_stats.csv has no row for class '%s'; its ability scores will be assigned fully at random" % _c["n"])
+for _c in pri:
+    if _c not in [x["n"] for x in cls]:
+        rep("Note: class_stats.csv row '%s' is not in classes.csv and is ignored" % _c)
 rep("Odds loaded from odds.csv: " + (", ".join("%s=%s%%" % (k, v) for k, v in odds.items()) or "NONE (built-in defaults will be used)"))
 for _k in _okeys:
     if _k not in odds:
@@ -337,7 +361,7 @@ if made:
     print("Made species (one maker, no parents, no siblings, cannot have children): %s" % ", ".join(made))
 
 payload = {"app": APP, "version": VERSION, "sources": sources, "species": species, "lin": lin,
-           "cls": cls, "bg": bg, "sex": sex, "names": names, "bt": bt, "bd": bd, "age": ages, "hyb": hyb, "odds": odds, "turn": turn, "par": par, "off": off, "npcsp": sorted(npc_only), "made": made, "report": REPORT}
+           "cls": cls, "bg": bg, "sex": sex, "names": names, "bt": bt, "bd": bd, "age": ages, "hyb": hyb, "odds": odds, "pri": pri, "turn": turn, "par": par, "off": off, "npcsp": sorted(npc_only), "made": made, "report": REPORT}
 blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 template = (here / "template.html").read_text(encoding="utf-8")

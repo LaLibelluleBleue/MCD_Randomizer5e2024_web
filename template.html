@@ -35,10 +35,14 @@ button.sm2{padding:6px 10px;margin:0 4px 0 0;font-size:.85em}
 .pn{flex:0 0 100%;scroll-snap-align:start;min-width:0}
 @media(min-width:1000px){main{max-width:1200px}#panels{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);overflow:visible}#bar{display:none!important}}
 @media print{button{display:none}body{background:#fff;color:#000}.card{border:0}.pb{break-before:page}}
+.abl{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:6px}
+.abl .die{width:44px;height:46px;font-size:1.25em;border-radius:8px}
+.abl .die.sd{height:auto;min-height:60px;flex-direction:column;justify-content:center;line-height:1.15;padding:2px 0}
+.sd small{font-size:.55em;opacity:.8;letter-spacing:.04em}
 button.pdfb{background:#7a4a80;color:#fff}
 #sheet{display:none}
 @page{size:letter portrait;margin:.6in}
-@media print{body.ps{background:#fff;color:#000}body.ps>*:not(#sheet){display:none!important}body.ps #sheet{display:flex;flex-direction:column;box-sizing:border-box;min-height:9.75in;border:1.6pt solid #000;padding:.12in .45in .12in;box-decoration-break:clone;-webkit-box-decoration-break:clone;color:#000;background:#fff;font-family:Georgia,"Times New Roman",serif}
+@media print{body.ps{background:#fff;color:#000}body.ps>*:not(#sheet){display:none!important}body.ps #sheet{display:flex;flex-direction:column;box-sizing:border-box;min-height:9.75in;border:1.6pt solid #000;padding:.12in .45in .08in;box-decoration-break:clone;-webkit-box-decoration-break:clone;color:#000;background:#fff;font-family:Georgia,"Times New Roman",serif}
 #sheet .pn{font-size:30pt;font-weight:bold;text-align:center;margin:.08in 0 .08in;line-height:1.1;flex:none}
 #sheet .pr{margin:.02in .9in .08in;border-top:2pt solid #000;border-bottom:.8pt solid #000;height:3pt;position:relative;flex:none}
 #sheet .pr:after{content:"";position:absolute;left:50%;top:50%;width:9pt;height:9pt;background:#000;transform:translate(-50%,-50%) rotate(45deg)}
@@ -48,11 +52,18 @@ button.pdfb{background:#7a4a80;color:#fff}
 #sheet .tx{font-size:10pt;line-height:1.3;margin:0 0 3.5pt;orphans:3;widows:3}
 #sheet .pp{font-size:10pt;line-height:1.3;margin:0 0 3pt;break-inside:avoid}
 #sheet .adv{color:#000;font-style:italic}
-#sheet .ar{margin-top:auto;padding-top:.1in;break-inside:avoid}
-#sheet .ar .sh{text-align:center;margin-top:0}
-#sheet .ab{display:flex;gap:.14in;justify-content:center}
-#sheet .ab div{flex:1;max-width:1in;border:1.8pt solid #000;border-radius:.1in;text-align:center;font-size:20pt;font-weight:bold;padding:.05in 0}
-#sheet .ft{text-align:center;font-size:7.5pt;margin-top:.05in}}
+#sheet .ar{margin-top:auto;padding-top:.05in;break-inside:avoid}
+#sheet .abx{display:flex;gap:.22in;align-items:flex-end}
+#sheet .abx .sh{text-align:center;margin:0 0 .04in}
+#sheet .mn{display:grid;grid-template-columns:repeat(3,.42in);gap:.06in}
+#sheet .mn div{border:1pt solid #000;border-radius:.06in;text-align:center;font-size:10.5pt;padding:.025in 0}
+#sheet .bgx{flex:1}
+#sheet .bg{display:flex;gap:.08in}
+#sheet .bg div{flex:1;border:2pt solid #000;border-radius:.09in;text-align:center;padding:.02in 0 .03in}
+#sheet .bg small{display:block;font-size:7pt;letter-spacing:.08em;font-weight:bold}
+#sheet .bg b{display:block;font-size:20pt;line-height:1.05}
+#sheet .bg i{display:block;font-size:10pt;font-style:normal;font-weight:bold;border-top:.8pt solid #000;margin:.02in .1in 0;padding-top:1pt}
+#sheet .ft{text-align:center;font-size:7pt;margin-top:.03in}}
 </style></head><body><main><h1>Randomizer5e2024</h1><div id="bar" hidden><span class="tabs"><button id="t1" class="tab on">Character</button><button id="t2" class="tab">Entourage</button></span></div>
 <div id="panels"><div id="app" class="pn"></div><div id="ent" class="pn" style="display:none"></div></div><p id="ver" style="color:var(--mut);font-size:12px"></p></main>
 <script>
@@ -199,8 +210,8 @@ function events(c,n,lg,ppl,imp,K,lone,TR){
    if(v&&!/important|getitem/.test(xt)&&isDice(v)&&!(x===r&&devil)){const g=dice(v);lg.push("Gold: "+v+" = "+g.p.join("+")+" = "+g.t);gold.push({amount:g.t,age})}
    if(x.note)fx.push({eh:e.eh,text:"Age "+age+" ("+et.txt+"): "+x.note});
   }
-  if(devil){const roll=rnd(20),fail=roll<+devil[1];lg.push("DC "+devil[1]+" "+devil[2]+" save: d20 = "+roll+" (modifier 0, attributes are not assigned yet): "+(fail?"failed":"passed"));
-   text+=" (d20 = "+roll+": "+(fail?"failed":"passed")+")";
+  if(devil){const roll=rnd(20),sm=statMod(c,devil[2]),fail=roll+sm<+devil[1];lg.push("DC "+devil[1]+" "+devil[2]+" save: d20 = "+roll+" (modifier "+fm(sm)+"): "+(fail?"failed":"passed"));
+   text+=" (d20 = "+roll+(sm?fm(sm):"")+": "+(fail?"failed":"passed")+")";
    if(fail){const old=c.align;if(SHIFT[old])c.align=SHIFT[old];fx.push({eh:e.eh,text:"Age "+age+": alignment shifted one step towards evil ("+old+" to "+c.align+")."});gold.push({amount:+devil[3],age})}}
   // tags
   const acq=(rel,sp,kind)=>mk(rel,Object.assign({adv:0.5},sp?{spn:sp,lin:linFor(sp)}:spx(kind||"Important contact")));
@@ -365,7 +376,7 @@ function backstory0(c,inh,K,lone){
   B.push("Birth and parents: "+F.bp.txt+" "+F.pr.txt+F.ptxt);
   B.push("Siblings: "+sibTxt);
   B.push("Upbringing: "+F.fm.txt+(F.ab?" Your "+F.abw.toLowerCase()+" "+F.ab.txt:""));
-  const cm=D.bt.childmemories?bt("childmemories",lg,c.cha||0,"childhood memories (Charisma modifier "+(c.cha||0)+", ability scores are not assigned yet)"):null;
+  const cm=D.bt.childmemories?bt("childmemories",lg,c.cha||0,"childhood memories (Charisma modifier "+fm(c.cha||0)+")"):null;
   B.push("Childhood: "+F.ls.txt+" "+F.ch.txt+(cm?" "+cm.txt:""));
  }
  if(K){ppl.push(...K.kids.map(p=>Object.assign({},p)));ppl.push(...K.partners.map(p=>Object.assign({},p)));if(K.kids.length||K.partners.length)lg.push("Children and partners already exist in the entourage (not generated again).")}
@@ -416,6 +427,7 @@ function load(t){
   if(!c.spn||!c.arr)throw 0;
  }catch(e){const er=$("er");if(er)er.textContent="That does not look like a character file saved by this app.";return}
  c.lg.push("","--- "+stamp("character reloaded")+" ---");
+ ensureSt(c);Object.values((c.ent&&c.ent.chars)||{}).forEach(ensureSt);
  show(c);
  if(c.cur&&c.cur!=="pc"&&W&&W.ch.some(n=>n.id==c.cur)){W.cur=c.cur;showChar(c.cur);renderEnt()}
 }
@@ -452,6 +464,7 @@ async function gen(mode){
  lg.push("Random array (sorted): "+arr.join(", "));
  const c={spn:sp[0],lin:lin?lin[0]:"",cls:cl[0],bg:bg[0],arr,sex:sx[0],src:{sp:sp[2],lin:lin?lin[2]:"",cls:cl[2],bg:bg[2]},code:raw.join("-"),lg};
  lg.push("Roll code: "+c.code);
+ assignStats(c);
  const dc=bump();c.devCount=dc;lg.splice(1,0,"Characters generated on this device: "+(dc===null?"counter unavailable":dc));
  c.align=bt("alignment",lg,0,"alignment").txt;
  const tpm=(D.turn&&D.turn[sp[0]])||0;
@@ -470,6 +483,26 @@ function newName(c){
  return nm;
 }
 
+const STN=["Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"],STA=["STR","DEX","CON","INT","WIS","CHA"];
+const modOf=v=>Math.floor((v-10)/2),fm=m=>(m>=0?"+":"")+m;
+const statMod=(c,n)=>{const i=STN.findIndex(x=>x.toLowerCase()==String(n).toLowerCase());return c.st&&i>=0?modOf(c.st[i]):0};
+const stTxt=c=>c.st?STN.map((n,i)=>n+" "+c.st[i]+" ("+fm(modOf(c.st[i]))+")").join(", "):"";
+function assignStats(c,why){
+ const lg=c.lg,pri=(D.pri&&D.pri[c.cls])||null,sorted=[...c.arr].sort((a,b)=>b-a),st=new Array(6).fill(null);
+ let k=0;const first=[];
+ (pri||[]).forEach(n=>{const i=STN.indexOf(n);if(i>=0&&st[i]===null){st[i]=sorted[k++];first.push(n+" "+st[i])}});
+ const rest=sorted.slice(k);
+ for(let i=rest.length-1;i>0;i--){const j=rnd(i+1)-1;[rest[i],rest[j]]=[rest[j],rest[i]]}
+ let q=0;const shuf=rest.join(", ");for(let i=0;i<6;i++)if(st[i]===null)st[i]=rest[q++];
+ lg.push("Ability scores"+(why?" ("+why+")":"")+": class priority for "+c.cls+": "+(pri?pri.join(", ")+" (Any = random)":"none listed, all random"));
+ lg.push("  highest numbers go to the priority stats in order: "+(first.join(", ")||"none")+"; the other numbers are shuffled: "+shuf);
+ lg.push("  Ability scores: "+stTxt({st}));
+ c.st=st;c.cha=modOf(st[5]);
+}
+const ensureSt=c=>{if(c&&c.arr&&!c.st)assignStats(c,"assigned on load: this file was saved before ability scores existed")};
+const abil=c=>'<div class="abl"><div><div>Random array</div><div class="arr">'+c.arr.map(x=>'<div class="die">'+x+'</div>').join("")+'</div></div>'
+ +(c.st?'<div><div>Ability scores</div><div class="arr">'+c.st.map((v,i)=>'<div class="die sd"><small>'+STA[i]+'</small>'+v+'<small>'+fm(modOf(v))+'</small></div>').join("")+'</div></div>':"")+'</div>';
+
 function printSheet(c,agetxt){
  if($("nm")&&c===MAIN)sync(c);
  const para=t=>String(t||"").split(/\n\s*\n/).map(x=>'<p class="tx">'+esc(x).replace(/\n/g,"<br>")+'</p>').join("");
@@ -481,7 +514,8 @@ function printSheet(c,agetxt){
   +'<div class="sh">People you know</div>'+(c.bs.people.length?c.bs.people.map(p=>'<p class="pp">'+plh(p)+'</p>').join(""):'<p class="pp">No one you know of.</p>')
   +'<div class="sh">Effects on your character sheet</div><p class="pp">'+(c.bs.imp.length?c.bs.imp.map(esc).join("<br>"):"Nothing from life events.")+'</p>';
  }
- h+='<div class="ar"><div class="sh">Random array</div><div class="ab">'+c.arr.map(x=>'<div>'+x+'</div>').join("")+'</div><div class="ft">'+esc(APP)+'</div></div>';
+ h+='<div class="ar"><div class="abx"><div><div class="sh">Random array</div><div class="mn">'+c.arr.map(x=>'<div>'+x+'</div>').join("")+'</div></div>'
+ +(c.st?'<div class="bgx"><div class="sh">Ability scores</div><div class="bg">'+c.st.map((v,i)=>'<div><small>'+STA[i]+'</small><b>'+v+'</b><i>'+fm(modOf(v))+'</i></div>').join("")+'</div></div>':"")+'</div><div class="ft">'+esc(APP)+'</div></div>';
  let sh=$("sheet");if(!sh){sh=document.createElement("div");sh.id="sheet";document.body.appendChild(sh)}
  sh.innerHTML=h;document.body.classList.add("ps");
  const done=()=>{document.body.classList.remove("ps");window.removeEventListener("afterprint",done)};
@@ -497,7 +531,7 @@ function sync(c){const nm=$("nm"),v=nm?nm.value.trim():"";if(v&&v!=c.name){c.lg.
 function out(c){
  sync(c);const d=Object.assign({},c);delete d.lg;d.cur=W&&!W.demo?W.cur:"pc";d.app=D.app;d.ver=D.version;const s=c.src||{};
  return "=== LOG ===\n"+c.lg.join("\n")+"\n\n=== FINAL CHARACTER ===\nGenerated by "+APP+"\nName: "+c.name+"\nSex: "+c.sex+(c.align?"\nAlignment: "+c.align:"")+(c.age?"\nAge: "+c.age+(c.bracket?" ("+c.bracket+")":""):"")
- +"\nSpecies: "+c.spn+(c.lin?" ("+c.lin+")":"")+" ["+(s.sp||"")+"]\nClass: "+c.cls+" ["+(s.cls||"")+"]\nOrigin: "+c.bg+" ["+(s.bg||"")+"]\nRandom array: "+c.arr.join(", ")+"\nActive when saved: "+(((W&&W.ch&&W.ch.find(x=>x.id==W.cur))||{}).name||c.name)
+ +"\nSpecies: "+c.spn+(c.lin?" ("+c.lin+")":"")+" ["+(s.sp||"")+"]\nClass: "+c.cls+" ["+(s.cls||"")+"]\nOrigin: "+c.bg+" ["+(s.bg||"")+"]\nRandom array: "+c.arr.join(", ")+(c.st?"\nAbility scores: "+stTxt(c):"")+"\nActive when saved: "+(((W&&W.ch&&W.ch.find(x=>x.id==W.cur))||{}).name||c.name)
  +bsText(c)+entText(c)+"\n\n=== CHARACTER DATA (used when loading this file; do not edit) ===\n"+JSON.stringify(d)+"\n";
 }
 
@@ -509,7 +543,7 @@ async function copy(t){
 function show(c){
  app.innerHTML='<div class="card"><div class="nr"><input id="nm" class="nm" aria-label="Name"><button id="rn" class="alt sm">Random<br>rename</button></div>'
  +'<dl><dt>Species</dt><dd>'+c.spn+(c.lin?" ("+c.lin+")":"")+'</dd><dt>Class</dt><dd>'+c.cls+'</dd><dt>Origin</dt><dd>'+c.bg+'</dd><dt>Sex</dt><dd>'+c.sex+'</dd>'+(c.align?'<dt>Alignment</dt><dd id="al">'+c.align+'</dd>':"")+'</dl>'
- +'<div>Random array</div><div class="arr">'+c.arr.map(x=>'<div class="die">'+x+'</div>').join("")+'</div></div>'
+ +abil(c)+'</div>'
  +'<div id="bs"></div>'
  +'<button id="dl" class="alt">Download log</button><button id="cp" class="alt">Copy log</button><button id="again">New character</button> <span id="msg" class="sub"></span>'
  +(/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent)?'<p class="sub">Downloads may not work in this in-app browser. Use Copy log, or open the link in Chrome or Safari.</p>':"");
@@ -586,7 +620,7 @@ function develop(id,fromId,lone){
  const rec={id,name:ent.name,spn:ent.spn,lin:ent.lin,sex:ent.sex,cls:ent.cls,align:ent.align,occ:ent.occ,att:ent.att,status:ent.status,h:ent.h,R:ent.R,ht:ent.ht,age:ent.age,init:ent.init,keep:true,lg};
  lg.push("Sketch: "+ent.name+", "+ent.spn+", "+ent.sex+", age "+ent.age+", "+ent.cls+" (rolled earlier as "+ent.rel.toLowerCase()+" of "+X.name+").");
  const r=rnd(100),bg=pick(D.bg,r);rec.bg=bg[0];lg.push("d100 = "+r+"  -> origin: "+bg[0]+" ("+bg[2]+")");
- rec.arr=arr4(lg);
+ rec.arr=arr4(lg);assignStats(rec);
  const sp=D.species.find(s=>s[0]==rec.spn),cl=D.cls.find(c=>c.n==rec.cls);
  rec.src={sp:sp?sp[2]:"",cls:cl?cl.s:"",bg:bg[2]};
  const inh=sibRx.test(ent.rel)&&X.bs.fam?inherit(X,rec):null;
@@ -656,7 +690,7 @@ function expand(X){
  }
  return made;
 }
-const entText=c=>Object.values((c.ent&&c.ent.chars)||{}).map(r=>"\n\n=== ENTOURAGE MEMBER: "+r.name+" ===\n"+r.lg.join("\n")+"\n\nName: "+r.name+" ("+r.sex+")\nSpecies: "+r.spn+(r.lin?" ("+r.lin+")":"")+"\nClass: "+r.cls+"\nOrigin: "+r.bg+"\nAlignment: "+r.align+"\nAge: "+r.age+" ("+r.bracket+")\nRandom array: "+r.arr.join(", ")+bsText(r)).join("");
+const entText=c=>Object.values((c.ent&&c.ent.chars)||{}).map(r=>"\n\n=== ENTOURAGE MEMBER: "+r.name+" ===\n"+r.lg.join("\n")+"\n\nName: "+r.name+" ("+r.sex+")\nSpecies: "+r.spn+(r.lin?" ("+r.lin+")":"")+"\nClass: "+r.cls+"\nOrigin: "+r.bg+"\nAlignment: "+r.align+"\nAge: "+r.age+" ("+r.bracket+")\nRandom array: "+r.arr.join(", ")+(r.st?"\nAbility scores: "+stTxt(r):"")+bsText(r)).join("");
 
 function roster(){
  const c=MAIN;c.ent=c.ent||{chars:{}};ensureIds(c);
@@ -847,7 +881,7 @@ function showChar(id){
  const dl='<dl><dt>Species</dt><dd>'+esc(r.spn+(r.lin?" ("+r.lin+")":""))+'</dd><dt>Class</dt><dd>'+esc(r.cls)+'</dd>'+(rec?'<dt>Origin</dt><dd>'+esc(rec.bg)+'</dd>':"")+'<dt>Alignment</dt><dd>'+esc(r.align||"")+'</dd><dt>Age</dt><dd>'+(r.dead&&r.deathAge!=null?'died at '+r.deathAge+', would be '+r.age:r.age+' ('+esc(rec?rec.bracket:r.lab)+')')+'</dd></dl>';
  let h='<div class="card"><h2>'+esc(r.name)+' ('+esc(r.sex)+')</h2>'+dl;
  if(rec){
-  h+='<div>Random array</div><div class="arr">'+rec.arr.map(x=>'<div class="die">'+x+'</div>').join("")+'</div></div>'
+  h+=abil(rec)+'</div>'
   +'<div class="card"><h2>Biography</h2><div style="white-space:pre-wrap">'+esc(rec.bs.bio)+'</div></div><div class="card"><h2>People you know</h2>'+rec.bs.people.map(p=>'<p>'+plh(p)+'</p>').join("")+'</div>'
   +'<div class="card"><h2>Effects on your character sheet</h2><p class="sub">'+(rec.bs.imp.length?rec.bs.imp.map(esc).join("<br>"):"Nothing from life events.")+'</p></div>';
  }else{
