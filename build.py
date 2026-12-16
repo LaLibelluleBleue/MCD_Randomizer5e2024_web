@@ -64,7 +64,7 @@ atexit.register(_pause)
 atexit.register(_writelog)   # runs first: the log is saved before the "Press Enter" prompt
 
 APP = "Randomizer5e2024"
-VERSION = "1.5.3"
+VERSION = "1.5.4"
 IMMORTAL_SCALE = 1000   # years used to scale ages of species whose lifespan is "immortal" (display only; they never die of old age)
 
 here = pathlib.Path(__file__).resolve().parent
@@ -154,6 +154,19 @@ if (data / "class_stats.csv").exists():
             _l.append(_n or "Any")
         pri[_c] = _l
 bg = [[r["origin"].strip(), num(r["weight"]), r["source"].strip()] for r in rows("origins.csv")]
+bgab = {}
+_bg_warn = []
+for r in rows("origins.csv"):
+    _o = r["origin"].strip()
+    _l = []
+    for _k in ("Ability1", "Ability2", "Ability3"):
+        _v = (r.get(_k) or "").strip()
+        _n = next((x for x in _STATS if x.lower() == _v.lower()), _ABBR.get(_v.lower()[:3]) if len(_v) <= 3 else None)
+        if _v and not _n:
+            _bg_warn.append("origins.csv: '%s' for %s (%s) is not a stat; ignored" % (_v, _o, _k))
+        if _n and _n not in _l:
+            _l.append(_n)
+    bgab[_o] = _l
 sex = [[r["sex"].strip(), num(r["weight"])] for r in rows("sex.csv")]
 
 names = {s: {"F": [], "M": [], "S": []} for s in sp_names + sorted(npc_only)}
@@ -313,6 +326,14 @@ for _p in sorted(data.glob("*.csv")):
         rep("  NOT USED: %s (the build only reads the files listed above)" % _p.name)
 rep("Playable species: %d | NPC-only species: %s" % (len(sp_names), ", ".join(sorted(npc_only)) or "none"))
 _okeys = ["Friend", "Enemy", "Important contact", "Mentor", "Adoption", "Necromancer"]
+if bg and not any(bgab.values()):
+    rep("WARNING: origins.csv has no Ability1/Ability2/Ability3 columns (or they are empty): no origin ability bonuses will be applied")
+else:
+    for _o, _l in bgab.items():
+        if len(_l) != 3:
+            rep("WARNING: origin '%s' lists %d abilities in origins.csv (the 2024 rules give 3); its bonus uses the ones listed" % (_o, len(_l)))
+for _w in _bg_warn:
+    rep("WARNING: " + _w)
 for _w in _pri_warn:
     rep("WARNING: " + _w)
 for _c in cls:
@@ -361,7 +382,7 @@ if made:
     print("Made species (one maker, no parents, no siblings, cannot have children): %s" % ", ".join(made))
 
 payload = {"app": APP, "version": VERSION, "sources": sources, "species": species, "lin": lin,
-           "cls": cls, "bg": bg, "sex": sex, "names": names, "bt": bt, "bd": bd, "age": ages, "hyb": hyb, "odds": odds, "pri": pri, "turn": turn, "par": par, "off": off, "npcsp": sorted(npc_only), "made": made, "report": REPORT}
+           "cls": cls, "bg": bg, "sex": sex, "names": names, "bt": bt, "bd": bd, "age": ages, "hyb": hyb, "odds": odds, "pri": pri, "bgab": bgab, "turn": turn, "par": par, "off": off, "npcsp": sorted(npc_only), "made": made, "report": REPORT}
 blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 template = (here / "template.html").read_text(encoding="utf-8")
