@@ -42,10 +42,12 @@ button.sm2{padding:6px 10px;margin:0 4px 0 0;font-size:.85em}
 button.pdfb{background:#7a4a80;color:#fff}
 #sheet{display:none}
 @page{size:letter portrait;margin:.6in}
-@media print{body.ps{background:#fff;color:#000}body.ps>*:not(#sheet){display:none!important}body.ps #sheet{display:flex;flex-direction:column;box-sizing:border-box;min-height:9.75in;border:1.6pt solid #000;padding:.12in .45in .08in;box-decoration-break:clone;-webkit-box-decoration-break:clone;color:#000;background:#fff;font-family:Georgia,"Times New Roman",serif}
+@media print{body.ps{background:#fff;color:#000}body.ps>*:not(#sheet){display:none!important}body.ps,body.ps *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.ps #sheet{display:block;color:#000;background:#fff;font-family:Georgia,"Times New Roman",serif}
+#sheet .sp{display:flex;flex-direction:column;box-sizing:border-box;min-height:9.75in;border:1.6pt solid #000;padding:.12in .45in .08in;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#sheet .sp+.sp{break-before:page}
 #sheet .pn{font-size:30pt;font-weight:bold;text-align:center;margin:.08in 0 .08in;line-height:1.1;flex:none}
 #sheet .pr{margin:.02in .9in .08in;border-top:2pt solid #000;border-bottom:.8pt solid #000;height:3pt;position:relative;flex:none}
-#sheet .pr:after{content:"";position:absolute;left:50%;top:50%;width:9pt;height:9pt;background:#000;transform:translate(-50%,-50%) rotate(45deg)}
+#sheet .pr:after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;border:4.5pt solid #000;transform:translate(-50%,-50%) rotate(45deg)}
 #sheet .ps1{text-align:center;font-size:12.5pt;font-weight:bold;margin:2pt 0}
 #sheet .ps2{text-align:center;font-size:10.5pt;margin:1pt 0 2pt}
 #sheet .sh{font-variant:small-caps;font-weight:bold;letter-spacing:.07em;font-size:11.5pt;border-bottom:1pt solid #000;margin:.13in 0 .06in;padding-bottom:1pt;break-after:avoid}
@@ -63,7 +65,16 @@ button.pdfb{background:#7a4a80;color:#fff}
 #sheet .bg small{display:block;font-size:7pt;letter-spacing:.08em;font-weight:bold}
 #sheet .bg b{display:block;font-size:20pt;line-height:1.05}
 #sheet .bg i{display:block;font-size:10pt;font-style:normal;font-weight:bold;border-top:.8pt solid #000;margin:.02in .1in 0;padding-top:1pt}
-#sheet .ft{text-align:center;font-size:7pt;margin-top:.03in}}
+#sheet .ft{text-align:center;font-size:7pt;margin-top:.03in}
+#sheet .mpc{flex:none;margin-top:.04in}
+#sheet .mpc svg{display:block;margin:0 auto}
+#sheet .stg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 .22in;align-items:start;margin-top:.1in}
+#sheet .stt{width:100%;border-collapse:collapse;border:0;font-size:10.5pt;margin:0 0 .42in;break-inside:avoid}
+#sheet .stt th,#sheet .stt td{border:0;background:none;white-space:nowrap}
+#sheet .stt th{text-align:left;font-variant:small-caps;letter-spacing:.06em;border-bottom:1.4pt solid #000;padding:1pt 2pt;font-size:11.5pt}
+#sheet .stt td{padding:2pt 2pt;border-bottom:.4pt solid #999}
+#sheet .stt .n,#sheet .stt .p{text-align:right;width:.34in}
+#sheet .stt th.n,#sheet .stt th.p{text-align:right}}
 </style></head><body><main><h1>Randomizer5e2024</h1><div id="bar" hidden><span class="tabs"><button id="t1" class="tab on">Character</button><button id="t2" class="tab">Entourage</button></span></div>
 <div id="panels"><div id="app" class="pn"></div><div id="ent" class="pn" style="display:none"></div></div><p id="ver" style="color:var(--mut);font-size:12px"></p></main>
 <script>
@@ -519,8 +530,7 @@ const ensureSt=c=>{if(!c||!c.arr)return;if(!c.st)assignStats(c,"assigned on load
 const abil=c=>'<div class="abl"><div><div>Random array</div><div class="arr">'+c.arr.map(x=>'<div class="die">'+x+'</div>').join("")+'</div></div>'
  +(c.st?'<div><div>Ability scores</div><div class="arr">'+c.st.map((v,i)=>'<div class="die sd"><small>'+STA[i]+'</small>'+v+'<small>'+fm(modOf(v))+'</small></div>').join("")+'</div>'+(bnTxt(c)?'<div class="sub">Includes origin bonus ('+esc(c.bg)+'): '+esc(bnTxt(c))+'</div>':"")+'</div>':"")+'</div>';
 
-function printSheet(c,agetxt){
- if($("nm")&&c===MAIN)sync(c);
+function charPage(c,agetxt){
  const para=t=>String(t||"").split(/\n\s*\n/).map(x=>'<p class="tx">'+esc(x).replace(/\n/g,"<br>")+'</p>').join("");
  let h='<div class="pn">'+esc(c.name)+'</div><div class="pr"></div>'
  +'<div class="ps1">'+esc(c.spn+(c.lin?" ("+c.lin+")":"")+" \u00b7 "+c.cls+(c.bg?" \u00b7 "+c.bg:""))+'</div>'
@@ -532,13 +542,20 @@ function printSheet(c,agetxt){
  }
  h+='<div class="ar"><div class="abx"><div><div class="sh">Random array</div><div class="mn">'+c.arr.map(x=>'<div>'+x+'</div>').join("")+'</div></div>'
  +(c.st?'<div class="bgx"><div class="sh">Ability scores</div><div class="bg">'+c.st.map((v,i)=>'<div><small>'+STA[i]+'</small><b>'+v+'</b><i>'+fm(modOf(v))+'</i></div>').join("")+'</div></div>':"")+'</div><div class="ft">'+esc(APP)+(bnTxt(c)?" \u00b7 scores include origin bonus ("+esc(c.bg)+"): "+esc(bnTxt(c)):"")+'</div></div>';
+ return '<div class="sp">'+h+'</div>';
+}
+function printDoc(html,title){
  let sh=$("sheet");if(!sh){sh=document.createElement("div");sh.id="sheet";document.body.appendChild(sh)}
- sh.innerHTML=h;document.body.classList.add("ps");
+ sh.innerHTML=html;document.body.classList.add("ps");
  const done=()=>{document.body.classList.remove("ps");window.removeEventListener("afterprint",done)};
  window.addEventListener("afterprint",done);
- const t=document.title;document.title=(c.name||"character").replace(/[\\/:*?"<>|]+/g,"");
+ const t=document.title;document.title=(title||"character").replace(/[\\/:*?"<>|]+/g,"");
  try{window.print()}catch(e){done()}
  setTimeout(()=>{document.title=t},1500);
+}
+function printSheet(c,agetxt){
+ if($("nm")&&c===MAIN)sync(c);
+ printDoc(charPage(c,agetxt),c.name);
 }
 
 function sync(c){const nm=$("nm"),v=nm?nm.value.trim():"";if(v&&v!=c.name){c.lg.push("Name changed manually: "+c.name+" -> "+v);c.name=v}
@@ -813,8 +830,9 @@ function layout(R,center,maxD,fast){
  return out;
 }
 // Links are straight. A link is bent only if it would still run through another character after the layout search.
-function planEdges(L,W,stats){
- const hit=(pt,a,b)=>L.order.some(w=>w!=a&&w!=b&&((pt[0]-L.pos[w][0])/(NW/2))**2+((pt[1]-L.pos[w][1])/(NH/2))**2<1.05);
+function planEdges(L,W,stats,nw,nh,sty){
+ const NWp=nw||NW,NHp=nh||NH;
+ const hit=(pt,a,b)=>L.order.some(w=>w!=a&&w!=b&&((pt[0]-L.pos[w][0])/(NWp/2))**2+((pt[1]-L.pos[w][1])/(NHp/2))**2<1.05);
  const segs=[],svg=[];
  const cross=P=>{let n=0;for(const S of segs)for(let i=0;i<P.length-1;i++)for(let j=0;j<S.length-1;j++)if(inter(P[i],P[i+1],S[j],S[j+1]))n++;return n};
  const line=(p,q,N)=>Array.from({length:N+1},(_,i)=>[p[0]+(q[0]-p[0])*i/N,p[1]+(q[1]-p[1])*i/N]);
@@ -829,7 +847,7 @@ function planEdges(L,W,stats){
    const c=[mx+sg*nx*len*k*2,my+sg*ny*len*k*2],cand={pts:quad(p,c,q,12),d:"M"+p[0]+" "+p[1]+"Q"+c[0]+" "+c[1]+" "+q[0]+" "+q[1],k,curve:1},s=score(cand);
    if(s<bs){bs=s;best=cand}if(cand.h==0&&s<=k)break out}
   if(stats){stats.hits+=best.h;stats.cross+=best.x;stats.edges++;stats.curves+=best.curve}
-  segs.push(best.pts);svg.push('<path d="'+best.d+'" fill="none" stroke="'+LCOL[l.t]+'" stroke-width="2.5"/>');
+  segs.push(best.pts);svg.push(sty?'<path d="'+best.d+'" fill="none" '+sty(l)+'/>':'<path d="'+best.d+'" fill="none" stroke="'+LCOL[l.t]+'" stroke-width="2.5"/>');
  }
  return svg.join("");
 }
@@ -844,7 +862,7 @@ function nodeSvg(n,p,hid){
  const L=[n.spn+(n.lin?" ("+n.lin+")":""),n.dead?"":(n.lab||"")+(n.age?" ("+n.age+" yrs)":""),n.cls||"",n.bg?"("+n.bg+")":""].filter(Boolean).map(s=>s.length>26?s.slice(0,25)+"\u2026":s);
  const top=p[1]-(15+11*L.length)/2,x=p[0],nm=n.name+" ("+n.sex+")";
  return '<g class="nd" data-id="'+esc(n.id)+'" style="cursor:pointer"><ellipse cx="'+x+'" cy="'+p[1]+'" rx="'+NW/2+'" ry="'+NH/2+'" fill="'+f+'" stroke="'+(foc?"#e0b050":"#000")+'" stroke-width="'+(foc?4:1.5)+'"/>'
- +'<text text-anchor="middle" fill="'+t+'"><tspan x="'+x+'" y="'+(top+12)+'" font-size="'+(nm.length>20?11:13)+'" font-weight="bold">'+esc(nm)+'</tspan>'
+ +'<text text-anchor="middle" fill="'+t+'"><tspan x="'+x+'" y="'+(top+12)+'" font-size="'+Math.max(8,Math.min(13,(L.length>=4?112:128)/(.56*nm.length))).toFixed(1)+'" font-weight="bold">'+esc(nm)+'</tspan>'
  +L.map((s,i)=>'<tspan x="'+x+'" y="'+(top+13+11*(i+1))+'" font-size="9">'+esc(s)+'</tspan>').join("")+'</text>'
  +'</g>';
 }
@@ -870,16 +888,173 @@ function renderEnt(){
  +'<p class="sub">Rings shown: <select id="rd">'+[2,3,4,5,6,99].map(d=>'<option value="'+d+'"'+(d==W.depth?" selected":"")+'>'+(d==99?"all":d)+'</option>').join("")+'</select> <button id="zo" class="alt sm2">\u2212</button><button id="zi" class="alt sm2">+</button> '+L.order.length+' of '+W.ch.length+' adventurers shown. Tap one to switch to them.</p>'
  +'<div id="mp" class="sc" style="max-height:70vh;border:1px solid var(--mut);border-radius:10px"><svg viewBox="'+x0+' '+y0+' '+(x1-x0)+' '+(y1-y0)+'" style="width:'+W.zoom*100+'%;display:block;font-family:inherit">'+edges+nodes+'</svg></div>'
  +'<p class="sub" style="font-size:12px;margin-top:8px">'+sw("#d62020","Current")+sw("#7a2a8f","Main")+sw("#111","Developed")+sw("#888","Sketch")+sw("#fff","Dead")+'<br>'
- +Object.keys(LCOL).map(k=>'<span style="display:inline-block;width:18px;height:0;border-top:3px solid '+LCOL[k]+';margin:0 4px 0 10px;vertical-align:middle"></span>'+LNAME[k]).join("")+'</p></div>'+statsCard();
+ +Object.keys(LCOL).map(k=>'<span style="display:inline-block;width:18px;height:0;border-top:3px solid '+LCOL[k]+';margin:0 4px 0 10px;vertical-align:middle"></span>'+LNAME[k]).join("")+'</p></div>'+statsCard()
+ +'<div class="card"><button id="pe" class="pdfb">Print Entourage</button> <span class="sub">Map, statistics and every developed character, on Letter paper.</span></div>';
  const m=$("mp");m.scrollLeft=sl;m.scrollTop=st;
  $("cur").onchange=e=>{W.cur=e.target.value;if(!W.demo)showChar(W.cur);renderEnt()};
  $("xl").onchange=e=>{W.xl=+e.target.value};
  $("xb").onclick=()=>{if(!MAIN)return;const n=expand(W.xl||2);W.msg=n?"Developed "+n+" character"+(n==1?"":"s")+".":"Nothing to develop within that many levels.";renderEnt();if(W.cur!=="pc")showChar(W.cur)};
  $("rd").onchange=e=>{W.depth=+e.target.value;renderEnt()};
+ $("pe").onclick=entPrint;
  $("zi").onclick=()=>{W.zoom=Math.min(6,W.zoom*1.4);renderEnt()};
  $("zo").onclick=()=>{W.zoom=Math.max(.5,W.zoom/1.4);renderEnt()};
  E.querySelectorAll("g.nd").forEach(g=>g.onclick=()=>{W.cur=g.getAttribute("data-id");if(!W.demo)showChar(W.cur);renderEnt()});
 }
+// ---- Print Entourage (v1.5.5): map page, statistics page, then one sheet per developed character ----
+const PFONT='Georgia,"Times New Roman",serif';
+const _cx=document.createElement("canvas").getContext?document.createElement("canvas").getContext("2d"):null;
+const tw=(t,f,b)=>{if(_cx){_cx.font=(b?"bold ":"")+f+"px "+PFONT;return _cx.measureText(t).width}return t.length*f*(b?.56:.5)};
+function fitTag(lines){
+ const a=NW/2*.94,b=NH/2*.9;
+ const place=F=>{const lh=F.map(x=>x*1.2),H=lh.reduce((p,c)=>p+c,0);let y=-H/2;return lh.map(h=>{const c=y+h/2;y+=h;return c})};
+ const fit1=(l,f,y)=>{const w=tw(l.t,f,l.b),ym=Math.abs(y)+f*.62;return (w/2/a)**2+(ym/b)**2<=1};
+ let F=lines.map(l=>l.s);
+ for(let it=0;it<5;it++){const Y=place(F);F=F.map((x,i)=>{const hi=lines[i].s;if(fit1(lines[i],hi,Y[i]))return hi;let lo=2.5,h=hi;for(let j=0;j<12;j++){const m=(lo+h)/2;fit1(lines[i],m,Y[i])?lo=m:h=m}return lo})}
+ let sc=1;const all=()=>{const G=F.map(x=>x*sc),Y=place(G);return lines.every((l,i)=>fit1(l,G[i],Y[i]))};
+ while(!all()&&sc>.2)sc-=.02;
+ const G=F.map(x=>x*sc),Y=place(G);return lines.map((l,i)=>({t:l.t,b:l.b,f:G[i],y:Y[i]}));
+}
+function ptagSvg(n,p,k,cur){
+ const st=n.main?{f:"#000",t:"#fff",s:"#000",w:1.6,d:""}:n.dead?{f:"#fff",t:"#666",s:"#000",w:1.1,d:"4 3"}:n.dev?{f:"#fff",t:"#000",s:"#000",w:1.9,d:""}:{f:"#e3e3e3",t:"#000",s:"#555",w:.8,d:""};
+ const det=[n.spn+(n.lin?" ("+n.lin+")":""),n.dead?"":(n.lab||"")+(n.age?" ("+n.age+" yrs)":""),n.cls||"",n.bg?"("+n.bg+")":""].filter(Boolean).map(x=>({t:x,b:false,s:9}));
+ const nm=n.name+" ("+n.sex+")",px=1/k,w=nm.split(" ");let lw=null;
+ if(w.length>2){let best=1e9;for(let c=1;c<w.length;c++){const d=Math.abs(w.slice(0,c).join(" ").length-w.slice(c).join(" ").length);if(d<best){best=d;lw=[w.slice(0,c).join(" "),w.slice(c).join(" ")]}}}
+ else if(w.length==2)lw=[w[0],w[1]];
+ const A1=fitTag([{t:nm,b:true,s:13}].concat(det));let T=A1;
+ if(lw){const A2=fitTag([{t:lw[0],b:true,s:13},{t:lw[1],b:true,s:13}].concat(det));const m=x=>Math.min(...x.map(l=>l.f));if(m(A2)>m(A1)*1.12)T=A2}
+ return '<g transform="translate('+p[0].toFixed(2)+' '+p[1].toFixed(2)+') scale('+k.toFixed(4)+')" font-family=\''+PFONT+'\'>'
+ +(cur&&!n.main?'<ellipse rx="'+(NW/2+3.2*px)+'" ry="'+(NH/2+3.2*px)+'" fill="none" stroke="#000" stroke-width="'+(1.1*px)+'"/>':"")
+ +'<ellipse rx="'+NW/2+'" ry="'+NH/2+'" fill="'+st.f+'" stroke="'+st.s+'" stroke-width="'+(st.w*px).toFixed(3)+'"'+(st.d?' stroke-dasharray="'+st.d.split(" ").map(v=>(v*px).toFixed(2)).join(" ")+'"':"")+'/>'
+ +'<text text-anchor="middle" fill="'+st.t+'">'+T.map(l=>'<tspan x="0" y="'+(l.y+l.f*.33).toFixed(2)+'" font-size="'+l.f.toFixed(2)+'"'+(l.b?' font-weight="bold"':'')+'>'+esc(l.t)+'</tspan>').join("")+'</text></g>';
+}
+const PSTY={fam:'stroke="#000" stroke-width="1.5"',acq:'stroke="#777" stroke-width=".9"',love:'stroke="#000" stroke-width="1.9" stroke-dasharray="7 3"',friend:'stroke="#000" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 4"',enemy:'stroke="#000" stroke-width="2" stroke-dasharray="10 2.5 1.6 2.5"'};
+function legendSvg(){
+ const W0=460.8,node=(x,t,f,s,w,d,tc)=>'<ellipse cx="'+(x+14)+'" cy="9" rx="14" ry="6.6" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="'+d+'"':"")+'/><text x="'+(x+32)+'" y="12" font-size="7.5" fill="#000">'+t+'</text>';
+ const ln=(x,t,k)=>'<path d="M'+x+' 28H'+(x+26)+'" fill="none" '+PSTY[k]+'/><text x="'+(x+31)+'" y="31" font-size="7.5" fill="#000">'+t+'</text>';
+ return '<svg viewBox="0 0 '+W0+' 38" style="width:6.4in;height:.53in" font-family=\''+PFONT+'\'>'
+ +node(4,"Main character","#000","#000",1.4)+node(100,"Developed","#fff","#000",1.9)+node(184,"Sketch","#e3e3e3","#555",.8)+node(250,"Dead","#fff","#000",1.1,"3 2.4")
+ +'<ellipse cx="333" cy="9" rx="14" ry="6.6" fill="#fff" stroke="#000" stroke-width="1.9"/><ellipse cx="333" cy="9" rx="17" ry="9.4" fill="none" stroke="#000" stroke-width="1"/><text x="354" y="12" font-size="7.5">Centre of the map</text>'
+ +ln(4,"Family / other","fam")+ln(100,"Spouse / lover","love")+ln(206,"Friend","friend")+ln(278,"Enemy","enemy")+ln(344,"Acquaintance","acq")+'</svg>';
+}
+function entMapPage(center,title,info){
+ const BW=6.4*72,BH=7.85*72,PAD=4,A=NW,B=NH;
+ const L=layout(W,center,99),ids=L.order,N=ids.length,by={};W.ch.forEach(n=>by[n.id]=n);
+ const ix={};ids.forEach((id,i)=>ix[id]=i);
+ // units (rigid: a family cluster is one unit, every other character is a unit of one)
+ const ukeys=[];ids.forEach(id=>{const u=L.sk(id);if(!ukeys.includes(u))ukeys.push(u)});
+ const uidx={};ukeys.forEach((u,i)=>uidx[u]=i);
+ const unitOf=ids.map(id=>uidx[L.sk(id)]),members=ukeys.map(()=>[]);ids.forEach((id,i)=>members[unitOf[i]].push(i));
+ const raw0=ids.map((id,i)=>{const c=L.sup[ukeys[unitOf[i]]].pos,q=L.pos[id];return{cx:c[0],cy:c[1],ox:q[0]-c[0],oy:q[1]-c[1]}});
+ const E=W.lk.filter(l=>l.a in ix&&l.b in ix).map(l=>({a:ix[l.a],b:ix[l.b],t:l.t}));
+ const inc=ukeys.map(()=>[]);E.forEach((e,i)=>{const ua=unitOf[e.a],ub=unitOf[e.b];inc[ua].push(i);if(ub!==ua)inc[ub].push(i)});
+ // tag size: readable (about 1.3in wide) or 10% of the page, whichever is bigger, but never more than the sheet can hold
+ const kcov=Math.sqrt(.10*612*792/(N*Math.PI/4*A*B)),kread=93.6/A,kbox=Math.sqrt(.55*BW*BH/(N*Math.PI*(.75*A)**2));
+ let k=Math.min(.9,Math.max(kcov,kread),kbox);
+ // orientation: the one whose outline is closest to the page shape
+ const rot=(x,y,t)=>t==0?[x,y]:t==1?[-y,x]:t==2?[-x,-y]:[y,-x];
+ let bt=0,bsc=-1;for(let t=0;t<4;t++){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;raw0.forEach(r=>{const c=rot(r.cx+r.ox,r.cy+r.oy,t);x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});const sc=Math.min(BW/(x1-x0+A),BH/(y1-y0+B));if(sc>bsc+1e-9){bsc=sc;bt=t}}
+ const R=raw0.map(r=>{const c=rot(r.cx,r.cy,bt),o=rot(r.ox,r.oy,bt);return{cx:c[0],cy:c[1],ox:o[0],oy:o[1]}});
+ const n=N,nu=ukeys.length,t0=performance.now(),runsLog=[];
+ const run=(k,budget,init)=>{
+  const a=k*A*1.06,b=k*B*1.06,ah=k*A/2*1.12,bh=k*B/2*1.12,OX=R.map(r=>r.ox*k),OY=R.map(r=>r.oy*k);
+  // centre positions of units, stretched to fill the sheet
+  const cxs=members.map(m=>R[m[0]].cx),cys=members.map(m=>R[m[0]].cy);
+  let mx=0,my=0;for(let i=0;i<n;i++){mx=Math.max(mx,Math.abs(OX[i]));my=Math.max(my,Math.abs(OY[i]))}
+  const lox=PAD+k*A/2+mx,hix=BW-PAD-k*A/2-mx,loy=PAD+k*B/2+my,hiy=BH-PAD-k*B/2-my;
+  const cx0=Math.min(...cxs),cx1=Math.max(...cxs),cy0=Math.min(...cys),cy1=Math.max(...cys);
+  const qx=cxs.map(c=>lox+(c-cx0)/Math.max(1e-6,cx1-cx0)*(hix-lox)),qy=cys.map(c=>loy+(c-cy0)/Math.max(1e-6,cy1-cy0)*(hiy-loy));
+  if(init)for(let u=0;u<nu;u++){qx[u]=Math.max(lox,Math.min(hix,init.x[u]));qy[u]=Math.max(loy,Math.min(hiy,init.y[u]))}
+  const q0x=qx.slice(),q0y=qy.slice(),X=new Float64Array(n),Y=new Float64Array(n);
+  const place=u=>members[u].forEach(i=>{X[i]=qx[u]+OX[i];Y[i]=qy[u]+OY[i]});
+  for(let u=0;u<nu;u++)place(u);
+  const OW=60,XW=26,HW=45,LW=5,AW=5,DMIN=1.5*k*A,DSOFT=2*k*A;
+  const ov=(i,j)=>{const d=Math.hypot(X[i]-X[j],Y[i]-Y[j]);if(d>=DSOFT)return 0;if(d>=DMIN)return 2*(DSOFT-d)/(DSOFT-DMIN);const df=(DMIN-d)/DMIN;return 40+160*df};
+  const hit=(e,m)=>{const p=E[e].a,q=E[e].b;const ax=(X[p]-X[m])/ah,ay=(Y[p]-Y[m])/bh,dx=(X[q]-X[p])/ah,dy=(Y[q]-Y[p])/bh,L2=dx*dx+dy*dy||1e-9;let t=-(ax*dx+ay*dy)/L2;t=t<0?0:t>1?1:t;const x=ax+t*dx,y=ay+t*dy,d=x*x+y*y;return d>=1?0:HW*(1-Math.sqrt(d))};
+  const xs=(e,f)=>{const g=E[e],h=E[f];if(g.a==h.a||g.a==h.b||g.b==h.a||g.b==h.b)return 0;
+   const d1=(X[g.b]-X[g.a])*(Y[h.a]-Y[g.a])-(Y[g.b]-Y[g.a])*(X[h.a]-X[g.a]),d2=(X[g.b]-X[g.a])*(Y[h.b]-Y[g.a])-(Y[g.b]-Y[g.a])*(X[h.b]-X[g.a]);if(d1*d2>=0)return 0;
+   const d3=(X[h.b]-X[h.a])*(Y[g.a]-Y[h.a])-(Y[h.b]-Y[h.a])*(X[g.a]-X[h.a]),d4=(X[h.b]-X[h.a])*(Y[g.b]-Y[h.a])-(Y[h.b]-Y[h.a])*(X[g.b]-X[h.a]);return d3*d4<0?XW:0};
+  const len=e=>LW*Math.hypot(X[E[e].a]-X[E[e].b],Y[E[e].a]-Y[E[e].b])/BW;
+  const incSet=inc.map(l=>new Set(l));
+  const local=u=>{let e=0;const M=members[u];
+   for(const i of M)for(let j=0;j<n;j++)if(unitOf[j]!==u)e+=ov(i,j);
+   for(const ei of inc[u]){e+=len(ei);const g=E[ei];
+    for(let f=0;f<E.length;f++){if(f===ei||(incSet[u].has(f)&&f<ei))continue;e+=xs(ei,f)}
+    for(let m=0;m<n;m++)if(m!==g.a&&m!==g.b)e+=hit(ei,m)}
+   for(let f=0;f<E.length;f++)if(!incSet[u].has(f))for(const m of M)e+=hit(f,m);
+   e+=AW*(((qx[u]-q0x[u])**2+(qy[u]-q0y[u])**2)/(BW*BW));return e};
+  const ts=performance.now(),iters=Math.min(250000,5000+3000*nu),T0=init?1.6:9,T1=.04;let done=0,frT=0;
+  for(let it=0;it<iters;it++){
+   if((it&127)==0){const el=performance.now()-ts;if(el>budget)break;frT=el/budget}done=it;
+   const fr=Math.max(it/iters,frT),T=T0*Math.pow(T1/T0,fr),sg=(.14*(1-fr)+.01)*BW,u=(Math.random()*nu)|0;
+   const ox=qx[u],oy=qy[u],E0=local(u);
+   let nx,ny;if(Math.random()<.03){nx=lox+Math.random()*(hix-lox);ny=loy+Math.random()*(hiy-loy)}else{nx=ox+(Math.random()+Math.random()+Math.random()-1.5)*sg*1.6;ny=oy+(Math.random()+Math.random()+Math.random()-1.5)*sg*1.6}
+   nx=Math.max(lox,Math.min(hix,nx));ny=Math.max(loy,Math.min(hiy,ny));
+   qx[u]=nx;qy[u]=ny;place(u);
+   const d=local(u)-E0;
+   if(!(d<=0||Math.random()<Math.exp(-d/T))){qx[u]=ox;qy[u]=oy;place(u)}
+  }
+  const metrics=()=>{let ovs=0,cr=0,ht=0,lv=0;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(unitOf[i]!==unitOf[j]){const dx=X[i]-X[j],dy=Y[i]-Y[j];if(Math.hypot(dx,dy)<.97*DMIN)ovs++}
+  for(let e=0;e<E.length;e++){for(let f=e+1;f<E.length;f++)if(xs(e,f))cr++;for(let m=0;m<n;m++)if(m!==E[e].a&&m!==E[e].b&&hit(e,m)>0)ht++}
+return{ovs,cr,ht,lv}};
+  const badm=r=>r.ovs*100+r.lv*10+Math.max(0,r.ht-Math.floor(n/40))*5+r.cr;
+  let M=metrics();
+  { // spread the units over the whole sheet when there is room (keeps tag size, adds line length)
+   const sv=[qx.slice(),qy.slice()];
+   const bb=()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n;i++){x0=Math.min(x0,X[i]-k*A/2);x1=Math.max(x1,X[i]+k*A/2);y0=Math.min(y0,Y[i]-k*B/2);y1=Math.max(y1,Y[i]+k*B/2)}return[x0,x1,y0,y1]};
+   let [x0,x1,y0,y1]=bb();const mxc=(x0+x1)/2,myc=(y0+y1)/2;
+   let fx=Math.max(1,(BW-2*PAD)/Math.max(1,x1-x0)),fy=Math.max(1,(BH-2*PAD)/Math.max(1,y1-y0));
+   for(let g=0;g<14;g++){
+    for(let u=0;u<nu;u++){qx[u]=mxc+(sv[0][u]-mxc)*fx;qy[u]=myc+(sv[1][u]-myc)*fy;place(u)}
+    const e=bb();if(e[0]>=PAD-.5&&e[1]<=BW-PAD+.5&&e[2]>=PAD-.5&&e[3]<=BH-PAD+.5)break;
+    fx=1+(fx-1)*.88;fy=1+(fy-1)*.88}
+   const M2=metrics();
+   if(badm(M2)>badm(M)){for(let u=0;u<nu;u++){qx[u]=sv[0][u];qy[u]=sv[1][u];place(u)}}else M=M2;
+  }
+  const{ovs,cr,ht,lv}=M;
+  runsLog.push([+k.toFixed(3),ovs,cr,ht,done,init?1:0]);return{qx:qx.slice(),qy:qy.slice(),X:Array.from(X),Y:Array.from(Y),ovs,cr,ht,lv,k,iters:done};
+ };
+ const cmax=Math.floor(N/20),bad=r=>r.ovs*100+r.lv*10+Math.max(0,r.ht-Math.floor(N/40))*5+Math.max(0,r.cr-cmax);
+ let res=run(k,3000),bestR=res,tries=0;
+ while(bad(res)>0&&performance.now()-t0<7000&&tries<9){tries++;k*=.88;res=run(k,Math.min(2500,Math.max(500,(7500-(performance.now()-t0))/2)));if(bad(res)<bad(bestR)||res.k<bestR.k&&bad(res)==0)bestR=res}
+ if(bad(res)>0&&bad(bestR)<bad(res))res=bestR;k=res.k;
+ if(bad(res)==0){let step=1.14,fails=0;while(k<.9&&step>1.015&&performance.now()-t0<6400){const k2=Math.min(.9,k*step),r2=run(k2,Math.min(2600,Math.max(400,(7500-(performance.now()-t0))/2)),{x:res.qx,y:res.qy});tries++;if(bad(r2)==0&&(r2.k>res.k||r2.cr<res.cr)){res=r2;k=Math.max(k,k2);fails=0}else if(fails<1)fails++;else{fails=0;step=1+(step-1)/2}}}
+ const pos={};ids.forEach((id,i)=>pos[id]=[res.X[i],res.Y[i]]);
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ids.forEach(id=>{const p=pos[id];x0=Math.min(x0,p[0]-k*A/2);x1=Math.max(x1,p[0]+k*A/2);y0=Math.min(y0,p[1]-k*B/2);y1=Math.max(y1,p[1]+k*B/2)});
+ const tx=(BW-(x1-x0))/2-x0,ty=(BH-(y1-y0))/2-y0;ids.forEach(id=>{pos[id][0]+=tx;pos[id][1]+=ty});
+ const stats={hits:0,cross:0,edges:0,curves:0},edges=planEdges({pos,order:ids},W,stats,k*A,k*B,l=>PSTY[l.t]||PSTY.fam);
+ const nodes=ids.map(id=>ptagSvg(by[id],pos[id],k,id==center)).join("");
+ const cov=N*Math.PI/4*A*B*k*k/(612*792);
+ if(info)Object.assign(info,{N,k,tagW:+(k*A/72).toFixed(2),cov:+cov.toFixed(3),overlaps:res.ovs,closePairs:res.ovs,runs:runsLog,straightCross:res.cr,straightHits:res.ht,tries,stats,iters:res.iters,ms:Math.round(performance.now()-t0)});
+ const dev=W.ch.filter(n=>n.dev).length;
+ return '<div class="sp"><div class="pn" style="font-size:26pt">'+esc(title)+'</div><div class="pr"></div>'
+ +'<div class="mpc"><svg viewBox="0 0 '+BW+' '+BH+'" style="width:6.4in;height:7.85in">'+edges+nodes+'</svg></div>'
+ +'<div class="mpc" style="margin-top:.06in">'+legendSvg()+'</div><div class="ft">'+N+' adventurers shown ('+dev+' developed), all rings</div></div>';
+}
+function entStatsPage(title){
+ const ch=W.ch,tot=ch.length,cnt=(f,lab)=>{const o={};let m=0;ch.forEach(n=>{const v=f(n);if(v){o[v]=(o[v]||0)+1;m++}});return{o,m}};
+ const tb=(t,{o,m})=>'<table class="stt"><tr><th>'+t+'</th><th class="n">#</th><th class="p">%</th></tr>'+Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="n">'+v+'</td><td class="p">'+Math.round(100*v/m)+'%</td></tr>').join("")+'</table>';
+ 
+ const T=[["Species",cnt(n=>n.spn)],["Class",cnt(n=>n.cls)],["Origin",cnt(n=>n.bg)],["Alignment",cnt(n=>n.align)],["Age group",cnt(n=>n.lab)],["Sex",cnt(n=>n.sex)],["Status",cnt(n=>n.dead?"Dead":n.dev?"Developed":"Sketch")]].filter(x=>x[1].m);
+ const cols=[[],[],[]],hs=[0,0,0],ht=t=>Object.keys(t[1].o).length*.27+.3+.42;
+ T.slice().sort((a,b)=>ht(b)-ht(a)).forEach(t=>{const c=hs.indexOf(Math.min(...hs));cols[c].push(t);hs[c]+=ht(t)});
+ const zoom=Math.min(1,7.7/Math.max(...hs));
+ const c=cols.map(l=>'<div>'+l.map(t=>tb(t[0],t[1])).join("")+'</div>').join("");
+ return '<div class="sp"><div class="pn" style="font-size:26pt">'+esc(title)+'</div><div class="pr"></div><div class="ps1">Entourage statistics</div><div class="ps2">'+tot+' adventurers</div>'
+ +'<div class="stg" style="zoom:'+zoom.toFixed(3)+'">'+c+'</div></div>';
+}
+function entPrint(){
+ if(!MAIN||!W)return;
+ if($("nm"))sync(MAIN);
+ const reg=allChars(),nm=(W.ch.find(n=>n.id==W.cur)||{}).name||MAIN.name,title=nm+(/s$/i.test(nm)?"\u2019":"\u2019s")+" Entourage";
+ const info={};let h=entMapPage(W.cur,title,info)+entStatsPage(title);window.__pe=info;
+ Object.keys(reg).sort((a,b)=>reg[a].name.localeCompare(reg[b].name)).forEach(id=>{
+  const r=reg[id],n=W.ch.find(x=>x.id==id)||{};
+  const ag=id=="pc"?(r.age?r.age+(r.bracket?" ("+r.bracket+")":""):""):(n.dead&&n.deathAge!=null?"died at "+n.deathAge+", would be "+n.age:r.age+" ("+r.bracket+")");
+  h+=charPage(r,ag)});
+ printDoc(h,title);
+}
+
 function bindActs(c){
  $("dl").onclick=()=>{const t=out(c),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=(c.name.replace(/[\\/:*?"<>|\s]+/g,"")||"toon")+".txt";a.click()};
  $("cp").onclick=async()=>{$("msg").textContent=(await copy(out(c)))?"Copied":"Copy failed - try Download"};
