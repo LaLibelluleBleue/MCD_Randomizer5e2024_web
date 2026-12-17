@@ -39,20 +39,34 @@ button.sm2{padding:6px 10px;margin:0 4px 0 0;font-size:.85em}
 .abl .die{width:44px;height:46px;font-size:1.25em;border-radius:8px}
 .abl .die.sd{height:auto;min-height:60px;flex-direction:column;justify-content:center;line-height:1.15;padding:2px 0}
 .sd small{font-size:.55em;opacity:.8;letter-spacing:.04em}
+.r3btn{display:block;width:100%;margin:14px 0 4px;padding:10px 16px;text-align:center}
+.r3btn span{display:block}.r3btn .l1{text-align:left;font-size:.72em}.r3btn .l2{font-size:1.55em;font-weight:bold;line-height:1.25}.r3btn .l3{text-align:right;font-size:.72em}
+.r3g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.r3tabs{display:none;gap:6px;margin:8px 0 4px}.r3tabs button{flex:1;margin:0}
+.r3s{border:1px solid var(--mut);border-radius:12px;padding:12px 14px;background:var(--card)}
+.r3s h2{margin:0 0 8px}.r3s.done{background:rgba(70,160,90,.2);border-color:#4e9a5c}
+.r3s .card{margin:8px 0}.r3s.off button{opacity:.45;pointer-events:none}
+.r3c{display:flex;align-items:center;gap:8px;margin-top:2px}.r3c .sub{margin:0;flex:1}
+button.r3go{display:block;width:100%;font-size:1.25em;padding:16px;margin:16px 0}
+body.r3 #panels{display:block}body.r3 #bar{display:none!important}
+@media(min-width:1000px){body.r3 main{max-width:1500px}}
+@media(max-width:999px){.r3g{display:block}.r3tabs{display:flex}.r3s{display:none}.r3s.on{display:block}}
 button.pdfb{background:#7a4a80;color:#fff}
 #sheet{display:none}
 @page{size:letter portrait;margin:.6in}
-@media print{body.ps{background:#fff;color:#000}body.ps>*:not(#sheet){display:none!important}body.ps,body.ps *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.ps #sheet{display:block;color:#000;background:#fff;font-family:Georgia,"Times New Roman",serif}
+@media print{body.ps{background:#fff;color:#000}body.ps>*:not(#sheet){display:none!important}body.ps,body.ps *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.ps #sheet{display:block}}
+#sheet{color:#000;background:#fff;font-family:Georgia,"Times New Roman",serif}
+#sheet.meas{display:block;position:absolute;left:-9999px;top:0;width:7.3in}
 #sheet .sp{display:flex;flex-direction:column;box-sizing:border-box;min-height:9.75in;border:1.6pt solid #000;padding:.12in .45in .08in;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #sheet .sp+.sp{break-before:page}
-#sheet .pn{font-size:30pt;font-weight:bold;text-align:center;margin:.08in 0 .08in;line-height:1.1;flex:none}
+#sheet .pn{font-size:30pt;font-weight:bold;text-align:center;margin:.05in 0 .07in;line-height:1.1;flex:none}
 #sheet .pr{margin:.02in .9in .08in;border-top:2pt solid #000;border-bottom:.8pt solid #000;height:3pt;position:relative;flex:none}
 #sheet .pr:after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;border:4.5pt solid #000;transform:translate(-50%,-50%) rotate(45deg)}
 #sheet .ps1{text-align:center;font-size:12.5pt;font-weight:bold;margin:2pt 0}
 #sheet .ps2{text-align:center;font-size:10.5pt;margin:1pt 0 2pt}
-#sheet .sh{font-variant:small-caps;font-weight:bold;letter-spacing:.07em;font-size:11.5pt;border-bottom:1pt solid #000;margin:.13in 0 .06in;padding-bottom:1pt;break-after:avoid}
-#sheet .tx{font-size:10pt;line-height:1.3;margin:0 0 3.5pt;orphans:3;widows:3}
-#sheet .pp{font-size:10pt;line-height:1.3;margin:0 0 3pt;break-inside:avoid}
+#sheet .sh{font-variant:small-caps;font-weight:bold;letter-spacing:.07em;font-size:11.5pt;border-bottom:1pt solid #000;margin:.1in 0 .05in;padding-bottom:1pt;break-after:avoid}
+#sheet .tx{font-size:calc(10pt*var(--f,1));line-height:1.25;margin:0 0 3pt;orphans:3;widows:3}
+#sheet .pp{font-size:calc(10pt*var(--f,1));line-height:1.25;margin:0 0 2.5pt;break-inside:avoid}
 #sheet .adv{color:#000;font-style:italic}
 #sheet .ar{margin-top:auto;padding-top:.05in;break-inside:avoid}
 #sheet .abx{display:flex;gap:.22in;align-items:flex-end}
@@ -66,6 +80,7 @@ button.pdfb{background:#7a4a80;color:#fff}
 #sheet .bg b{display:block;font-size:20pt;line-height:1.05}
 #sheet .bg i{display:block;font-size:10pt;font-style:normal;font-weight:bold;border-top:.8pt solid #000;margin:.02in .1in 0;padding-top:1pt}
 #sheet .ft{text-align:center;font-size:7pt;margin-top:.03in}
+#sheet .r3t{text-align:center;font-size:9.5pt;font-weight:bold;letter-spacing:.05em;border-bottom:.7pt solid #000;padding-bottom:2pt;flex:none}
 #sheet .mpc{flex:none;margin-top:.04in}
 #sheet .mpc svg{display:block;margin:0 auto}
 #sheet .stg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 .22in;align-items:start;margin-top:.1in}
@@ -74,7 +89,7 @@ button.pdfb{background:#7a4a80;color:#fff}
 #sheet .stt th{text-align:left;font-variant:small-caps;letter-spacing:.06em;border-bottom:1.4pt solid #000;padding:1pt 2pt;font-size:11.5pt}
 #sheet .stt td{padding:2pt 2pt;border-bottom:.4pt solid #999}
 #sheet .stt .n,#sheet .stt .p{text-align:right;width:.34in}
-#sheet .stt th.n,#sheet .stt th.p{text-align:right}}
+#sheet .stt th.n,#sheet .stt th.p{text-align:right}
 </style></head><body><main><h1>Randomizer5e2024</h1><div id="bar" hidden><span class="tabs"><button id="t1" class="tab on">Character</button><button id="t2" class="tab">Entourage</button></span></div>
 <div id="panels"><div id="app" class="pn"></div><div id="ent" class="pn" style="display:none"></div></div><p id="ver" style="color:var(--mut);font-size:12px"></p></main>
 <script>
@@ -82,7 +97,9 @@ button.pdfb{background:#7a4a80;color:#fff}
    To change odds, names or sources: edit the CSVs, then run build.py. */
 const DATA=/*DATA*/null;
 const D=DATA,APP=D.app+" v"+D.version;
-const $=i=>document.getElementById(i),app=$("app");
+let ROOT=document;
+const $=i=>(ROOT!==document&&ROOT.querySelector("#"+i))||document.getElementById(i);
+let app=document.getElementById("app");
 $("ver").textContent=APP;
 const rnd=n=>1+Math.floor(Math.random()*n);
 // Weights are relative; a d100 roll is scaled across them. Entries are [name, weight, source].
@@ -415,9 +432,11 @@ function renderBS0(c){
   c.lg.push("(backstory re-rolled)");c.ent={chars:{}};c.bs=backstory(c);renderBS(c)};
 }
 
-function home(){MAIN=null;W=null;renderEnt();
- app.innerHTML='<div class="card"><h2>Start</h2><button id="bn">Create new character</button><button id="bl" class="alt">Load existing character</button></div>';
- $("bn").onclick=chooseMode;$("bl").onclick=loadScreen;
+const R3={on:false};
+function home(){R3.on=false;document.body.classList.remove("r3");ROOT=document;app=document.getElementById("app");MAIN=null;W=null;renderEnt();
+ app.innerHTML='<div class="card"><h2>Start</h2><button id="bn">Create new character</button><button id="bl" class="alt">Load existing character</button>'
+ +'<button id="b3" class="pdfb r3btn"><span class="l1">MCD\'s</span><span class="l2">Rule of 3</span><span class="l3">for new campaign</span></button></div>';
+ $("bn").onclick=chooseMode;$("bl").onclick=loadScreen;$("b3").onclick=r3Form;
 }
 function chooseMode(){
  app.innerHTML='<div class="card"><h2>How do you want to roll?</h2><button id="bp">Physical dice</button><button id="bd">Let the app roll</button><button id="bb" class="alt">Back</button></div>';
@@ -455,7 +474,7 @@ function ask(sides,k,lab){return new Promise(res=>{
   res(v.map(x=>+x||sides));};
 });}
 
-async function gen(mode){
+async function gen(mode,ret){
  cnt=0;const raw=[],lg=[stamp(mode=="p"?"physical dice":"app-generated")];
  const R=async(lab)=>{const v=mode=="p"?(await ask(100,1,lab))[0]:rnd(100);raw.push(v);return v};
  const L=(r,w,e)=>lg.push("d100 = "+r+"  -> "+w+": "+e[0]+(e[2]?" ("+e[2]+")":""));
@@ -481,6 +500,7 @@ async function gen(mode){
  const tpm=(D.turn&&D.turn[sp[0]])||0;
  if(tpm>0){const t=rnd(100),yes=t<=tpm;lg.push("App d100 = "+t+"  -> turned into "+sp[0]+"? ("+tpm+"% chance): "+(yes?"yes":"no, born "+sp[0]));if(yes){c.init=pickInit(sp[0]);lg.push("Initial species: "+c.init.spn+(c.init.lin?" ("+c.init.lin+")":""))}}
  c.name=newName(c);
+ if(ret)return c;
  show(c);
 }
 
@@ -532,7 +552,7 @@ const abil=c=>'<div class="abl"><div><div>Random array</div><div class="arr">'+c
 
 function charPage(c,agetxt){
  const para=t=>String(t||"").split(/\n\s*\n/).map(x=>'<p class="tx">'+esc(x).replace(/\n/g,"<br>")+'</p>').join("");
- let h='<div class="pn">'+esc(c.name)+'</div><div class="pr"></div>'
+ let h=(c.r3?'<div class="r3t">'+esc(c.r3.camp)+' \u00b7 '+esc(c.r3.player)+' \u00b7 Option #'+c.r3.opt+' of 3</div>':'')+'<div class="pn">'+esc(c.name)+'</div><div class="pr"></div>'
  +'<div class="ps1">'+esc(c.spn+(c.lin?" ("+c.lin+")":"")+" \u00b7 "+c.cls+(c.bg?" \u00b7 "+c.bg:""))+'</div>'
  +'<div class="ps2">'+esc([c.sex,c.align,agetxt?"Age "+agetxt:""].filter(Boolean).join(" \u00b7 "))+'</div>';
  if(c.bs){
@@ -546,7 +566,13 @@ function charPage(c,agetxt){
 }
 function printDoc(html,title){
  let sh=$("sheet");if(!sh){sh=document.createElement("div");sh.id="sheet";document.body.appendChild(sh)}
- sh.innerHTML=html;document.body.classList.add("ps");
+ sh.innerHTML=html;
+ sh.classList.add("meas");
+ sh.querySelectorAll(".sp").forEach(sp=>{if(sp.querySelector(".mpc,.stg"))return;
+  sp.style.minHeight="0";let f=1;sp.style.setProperty("--f",1);
+  while(sp.getBoundingClientRect().height>9.72*96&&f>.78){f=Math.round((f-.02)*100)/100;sp.style.setProperty("--f",f)}
+  sp.style.minHeight=""});
+ sh.classList.remove("meas");document.body.classList.add("ps");
  const done=()=>{document.body.classList.remove("ps");window.removeEventListener("afterprint",done)};
  window.addEventListener("afterprint",done);
  const t=document.title;document.title=(title||"character").replace(/[\\/:*?"<>|]+/g,"");
@@ -868,6 +894,7 @@ function nodeSvg(n,p,hid){
 }
 function renderEnt(){
  const E=$("ent"),bar=$("bar");
+ if(R3.on){E.style.display="none";bar.hidden=true;return}
  if(!MAIN&&!(W&&W.demo)){W=null;E.style.display="none";bar.hidden=true;return}
  if(!W||!W.demo){const o=W;W=roster();if(o&&o.main===MAIN)["cur","depth","zoom","xl","msg"].forEach(k=>W[k]=o[k])}
  W.depth=W.depth||3;W.zoom=W.zoom||1;
@@ -889,7 +916,7 @@ function renderEnt(){
  +'<div id="mp" class="sc" style="max-height:70vh;border:1px solid var(--mut);border-radius:10px"><svg viewBox="'+x0+' '+y0+' '+(x1-x0)+' '+(y1-y0)+'" style="width:'+W.zoom*100+'%;display:block;font-family:inherit">'+edges+nodes+'</svg></div>'
  +'<p class="sub" style="font-size:12px;margin-top:8px">'+sw("#d62020","Current")+sw("#7a2a8f","Main")+sw("#111","Developed")+sw("#888","Sketch")+sw("#fff","Dead")+'<br>'
  +Object.keys(LCOL).map(k=>'<span style="display:inline-block;width:18px;height:0;border-top:3px solid '+LCOL[k]+';margin:0 4px 0 10px;vertical-align:middle"></span>'+LNAME[k]).join("")+'</p></div>'+statsCard()
- +'<div class="card"><button id="pe" class="pdfb">Print Entourage</button> <span class="sub">Map, statistics and every developed character, on Letter paper.</span></div>';
+ +'<button id="pe" class="pdfb">Print Entourage</button>';
  const m=$("mp");m.scrollLeft=sl;m.scrollTop=st;
  $("cur").onchange=e=>{W.cur=e.target.value;if(!W.demo)showChar(W.cur);renderEnt()};
  $("xl").onchange=e=>{W.xl=+e.target.value};
@@ -1053,6 +1080,188 @@ function entPrint(){
   const ag=id=="pc"?(r.age?r.age+(r.bracket?" ("+r.bracket+")":""):""):(n.dead&&n.deathAge!=null?"died at "+n.deathAge+", would be "+n.age:r.age+" ("+r.bracket+")");
   h+=charPage(r,ag)});
  printDoc(h,title);
+}
+
+// ---- MCD's Rule of 3 (v1.5.6): a player rolls three characters, keeps all three, and the DM receives them ----
+const SUBMIT_URL=(D.settings&&D.settings.discord_webhook)||"";
+const r3slug=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"x";
+function r3Form(){
+ app.innerHTML='<div class="card"><h2>Rule of 3</h2><p class="sub">Roll three characters and keep all three.</p>'
+ +'<p><b>Campaign name</b><br><input id="rc" style="width:100%" autocomplete="off"></p><p><b>Player name</b><br><input id="rp" style="width:100%" autocomplete="off"></p>'
+ +'<p id="re" class="sub"></p><button id="rg3">Start</button><button id="rb" class="alt">Back</button></div>';
+ $("rb").onclick=home;
+ $("rg3").onclick=()=>{const c=$("rc").value.trim(),p=$("rp").value.trim();if(!c||!p){$("re").textContent="Please fill in both names.";return}r3Start(c,p)};
+}
+function r3Start(camp,player){
+ Object.assign(R3,{on:true,camp,player,secs:[{c:null},{c:null},{c:null}],busy:false,sent:false});
+ document.body.classList.add("r3");MAIN=null;W=null;renderEnt();
+ app=document.getElementById("app");ROOT=document;
+ app.innerHTML='<div class="card"><b>'+esc(camp)+'</b><span class="sub"> &middot; '+esc(player)+'</span></div>'
+ +'<div class="r3tabs">'+[0,1,2].map(i=>'<button class="alt" id="r3t'+i+'">#'+(i+1)+'</button>').join("")+'</div>'
+ +'<div class="r3g">'+[0,1,2].map(i=>'<section class="r3s" id="r3s'+i+'"><h2>#'+(i+1)+'</h2><div id="r3b'+i+'"></div></section>').join("")+'</div><div id="r3foot"></div>';
+ R3.B=[0,1,2].map(i=>document.getElementById("r3b"+i));R3.S=[0,1,2].map(i=>document.getElementById("r3s"+i));
+ R3.S.forEach((sec,i)=>["pointerdown","click","focusin","input","change","keydown"].forEach(ev=>sec.addEventListener(ev,()=>{ROOT=app=R3.B[i];if(R3.secs[i].c)MAIN=R3.secs[i].c},true)));
+ [0,1,2].forEach(i=>document.getElementById("r3t"+i).onclick=()=>r3Tab(i));
+ r3Tab(0);[0,1,2].forEach(r3Sec);r3Foot();
+}
+function r3Tab(i){R3.cur=i;R3.S.forEach((s,j)=>s.classList.toggle("on",j==i));[0,1,2].forEach(j=>{const b=document.getElementById("r3t"+j);b.className=(j==i?"":"alt");b.textContent="#"+(j+1)+(R3.secs[j].c?" \u2713":"")})}
+function r3Sec(i){
+ const sec=R3.S[i],B=R3.B[i],c=R3.secs[i].c;
+ sec.classList.toggle("done",!!c);sec.classList.toggle("off",!!R3.busy&&R3.busyIdx!==i);
+ if(R3.dev)return;
+ if(!c){
+  B.innerHTML='<button class="r3p">Physical dice</button><button class="r3d">Let the app roll</button>';
+  B.querySelector(".r3p").onclick=()=>r3Roll(i,"p");B.querySelector(".r3d").onclick=()=>r3Roll(i,"d");
+ }else{
+  B.innerHTML='<input id="nm" class="nm" aria-label="Name"><div class="r3c"><span class="sub">is created</span><button id="rn" class="alt sm">Random<br>rename</button></div>';
+  const nm=B.querySelector("#nm");nm.value=c.name;
+  nm.onchange=()=>{const v=nm.value.trim();if(v&&v!=c.name){c.lg.push("Name changed manually: "+c.name+" -> "+v);c.name=v}else nm.value=c.name};
+  B.querySelector("#rn").onclick=()=>{c.lg.push("(name re-rolled)");c.name=newName(c);nm.value=c.name};
+ }
+}
+async function r3Roll(i,mode){
+ if(R3.busy)return;
+ R3.busy=true;R3.busyIdx=i;[0,1,2].forEach(r3Sec);
+ ROOT=app=R3.B[i];
+ const c=await gen(mode,true);
+ R3.secs.forEach((x,j)=>{while(j!=i&&x.c&&x.c.name==c.name){c.lg.push("(name re-rolled: same name as option #"+(j+1)+")");c.name=newName(c)}});
+ c.lg.splice(2,0,"Campaign: "+R3.camp,"Player: "+R3.player,"Rule of 3: option #"+(i+1)+" of 3");
+ c.r3={camp:R3.camp,player:R3.player,opt:i+1};
+ R3.secs[i].c=c;MAIN=c;R3.busy=false;R3.busyIdx=-1;
+ [0,1,2].forEach(r3Sec);
+ const nxt=[1,2,0].map(d=>(i+d)%3).find(j=>!R3.secs[j].c);
+ if(nxt!==undefined&&window.innerWidth<1000)r3Tab(nxt);else r3Tab(window.innerWidth<1000?i:R3.cur);
+ r3Foot();
+}
+function r3Foot(){
+ const f=document.getElementById("r3foot"),all=R3.secs.every(x=>x.c);
+ if(R3.dev){f.innerHTML=R3.note?'<p class="sub">'+R3.note+'</p>':"";if(SUBMIT_URL&&R3.sent===false){f.insertAdjacentHTML("beforeend",'<button id="r3re" class="pdfb">Try sending again</button>');document.getElementById("r3re").onclick=r3Submit}return}
+ f.innerHTML=all?'<button id="r3ok" class="pdfb r3go">Confirm and Submit</button>':"";
+ if(all)document.getElementById("r3ok").onclick=r3Confirm;
+}
+const r3stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())};
+async function r3Confirm(){
+ if(R3.dev)return;R3.dev=true;R3.stampName=r3slug(R3.camp)+"-"+r3slug(R3.player)+"-"+r3stamp();
+ document.getElementById("r3foot").innerHTML='<p class="sub">Developing the three backstories...</p>';
+ for(let i=0;i<3;i++){
+  const c=R3.secs[i].c;ROOT=app=R3.B[i];MAIN=c;
+  const nm=R3.B[i].querySelector("#nm");if(nm)sync(c);
+  c.ent=c.ent||{chars:{}};
+  c.bs=backstory(c);
+  show(c);
+  R3.B[i].querySelectorAll("#rg,#again").forEach(x=>x.remove());
+  R3.S[i].classList.add("done");
+  await new Promise(r=>setTimeout(r,0));
+ }
+ R3.note=SUBMIT_URL?"Sending to the DM...":"Your three characters are ready. Use Download log, Copy log and Print PDF under each one.";
+ r3Foot();document.getElementById("r3foot").insertAdjacentHTML("afterbegin",'<button id="r3pa" class="pdfb">Print all 3 sheets (PDF)</button>');document.getElementById("r3pa").onclick=r3PrintAll;
+ if(SUBMIT_URL)r3Submit();
+}
+
+// ---- Real PDF writer (v1.5.7): the same sheet as Print PDF, drawn with the built-in Times fonts, so it can be sent without a print dialog ----
+const PDFW=[[250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,500,500,500,333,500,444,1000,500,500,333,1000,556,333,889,500,611,500,500,333,333,444,444,350,500,1000,333,980,389,333,722,500,444,722,250,333,500,500,500,500,200,500,333,760,276,500,564,333,760,500,400,549,300,300,333,576,453,333,333,300,310,500,750,750,750,444,722,722,722,722,722,722,889,667,611,611,611,611,333,333,333,333,722,722,722,722,722,722,722,564,722,722,722,722,722,722,556,500,444,444,444,444,444,444,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,549,500,500,500,500,500,500,500,500],[250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,500,500,444,394,220,394,520,500,500,500,333,500,500,1000,500,500,333,1000,556,333,1000,500,667,500,500,333,333,500,500,350,500,1000,333,1000,389,333,722,500,444,722,250,333,500,500,500,500,220,500,333,747,300,500,570,333,747,500,400,549,300,300,333,576,540,333,333,300,330,500,750,750,750,500,722,722,722,722,722,722,1000,722,667,667,667,667,389,389,389,389,722,722,778,778,778,778,778,570,778,722,722,722,722,722,611,556,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,549,500,556,556,556,556,500,556,500],[250,333,420,500,500,833,778,214,333,333,500,675,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,675,675,675,500,920,611,611,667,722,611,611,722,722,333,444,667,556,833,667,722,611,722,611,500,556,722,611,833,611,556,556,389,278,389,422,500,333,500,500,444,500,444,278,500,500,278,278,444,278,722,500,500,500,500,389,389,278,500,444,667,444,444,389,400,275,400,541,500,500,500,333,500,556,889,500,500,333,1000,500,333,944,500,556,500,500,333,333,556,556,350,500,889,333,980,389,333,667,500,389,556,250,389,500,500,500,500,275,500,333,760,276,500,675,333,760,500,400,549,300,300,333,576,523,250,333,300,310,500,750,750,750,500,611,611,611,611,611,611,889,667,611,611,611,611,333,333,333,333,722,667,722,722,722,722,722,675,722,722,722,722,722,556,611,500,500,500,500,500,500,500,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,549,500,500,500,500,500,444,500,444],[250,389,555,500,500,833,778,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,832,667,667,667,722,667,667,722,778,389,500,667,611,889,722,722,611,722,667,556,611,722,667,889,667,611,611,333,278,333,570,500,333,500,500,444,500,444,333,500,556,278,278,500,278,778,556,500,500,500,389,389,278,556,444,667,500,444,389,348,220,348,570,500,500,500,333,500,500,1000,500,500,333,1000,556,333,944,500,611,500,500,333,333,500,500,350,500,1000,333,1000,389,333,722,500,389,611,250,389,500,500,500,500,220,500,333,747,266,500,606,333,747,500,400,549,300,300,333,576,500,250,333,300,300,500,750,750,750,500,667,667,667,667,667,667,944,667,667,667,667,667,389,389,389,389,722,722,722,722,722,722,722,570,722,722,722,722,722,611,611,500,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,549,500,556,556,556,556,444,500,444]];
+const WINA={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+const pcode=ch=>{const u=ch.charCodeAt(0);return u>=32&&u<127||u>=160&&u<256?u:(WINA[u]||0)};
+const penc=t=>{const o=[];for(const ch of String(t).normalize("NFC")){let c=pcode(ch);if(!c){c=pcode(ch.normalize("NFD")[0])||63}o.push(c)}return o};
+const pwid=(b,face,sz)=>b.reduce((a,c)=>a+(c>=32?PDFW[face][c-32]:500),0)*sz/1000;
+const pstr=b=>b.map(c=>c==40||c==41||c==92?"\\"+String.fromCharCode(c):c<32||c>126?"\\"+c.toString(8).padStart(3,"0"):String.fromCharCode(c)).join("");
+const pn=x=>(Math.round(x*100)/100).toString();
+function pdfSheet(c,agetxt,f,pagesOut){
+ const PW=612,PH=792,FX=43.2,FY=43.2,FW=PW-2*FX,FH=PH-2*FY,TX=FX+34,TW=FW-68,TOP=FY+10.2,BOT=FY+FH-1.6-5.8,FOOT=92;
+ let ops="",y=TOP;const pages=[];
+ const frame=()=>"1.6 w 0 G "+pn(FX)+" "+pn(PH-FY-FH)+" "+pn(FW)+" "+pn(FH)+" re S\n";
+ const newPage=()=>{pages.push(ops);ops=frame();y=TOP};ops=frame();
+ const Y=v=>pn(PH-v);
+ const txt=(b,face,sz,x,yb)=>{ops+="BT /F"+(face+1)+" "+pn(sz)+" Tf "+pn(x)+" "+Y(yb)+" Td ("+pstr(b)+") Tj ET\n"};
+ const line=(x1,y1,x2,y2,w)=>{ops+=pn(w)+" w 0 G "+pn(x1)+" "+Y(y1)+" m "+pn(x2)+" "+Y(y2)+" l S\n"};
+ const rr=(x,yt,w,h,r,lw)=>{const k=r*.5523,X=x,Yb=PH-yt-h;ops+=pn(lw)+" w 0 G "+pn(X+r)+" "+pn(Yb)+" m "+pn(X+w-r)+" "+pn(Yb)+" l "+pn(X+w-r+k)+" "+pn(Yb)+" "+pn(X+w)+" "+pn(Yb+r-k)+" "+pn(X+w)+" "+pn(Yb+r)+" c "+pn(X+w)+" "+pn(Yb+h-r)+" l "+pn(X+w)+" "+pn(Yb+h-r+k)+" "+pn(X+w-r+k)+" "+pn(Yb+h)+" "+pn(X+w-r)+" "+pn(Yb+h)+" c "+pn(X+r)+" "+pn(Yb+h)+" l "+pn(X+r-k)+" "+pn(Yb+h)+" "+pn(X)+" "+pn(Yb+h-r+k)+" "+pn(X)+" "+pn(Yb+h-r)+" c "+pn(X)+" "+pn(Yb+r)+" l "+pn(X)+" "+pn(Yb+r-k)+" "+pn(X+r-k)+" "+pn(Yb)+" "+pn(X+r)+" "+pn(Yb)+" c S\n"};
+ const ctr=(t,face,sz,yt,x0=TX,w0=TW)=>{const b=penc(t);txt(b,face,sz,x0+(w0-pwid(b,face,sz))/2,yt+sz*.8)};
+ const room=h=>{if(y+h>BOT)newPage()};
+ // small caps heading
+ const isUp=ch=>ch!==ch.toLowerCase();
+ const scParts=t=>[...t].map(ch=>isUp(ch)||ch==" "||!/[a-z\u00e0-\u00ff]/i.test(ch)?{b:penc(ch),sz:1}:{b:penc(ch.toUpperCase()),sz:.8});
+ const scW=(t,sz,sp)=>scParts(t).reduce((a,p)=>a+pwid(p.b,1,sz*p.sz)+sp,0)-sp;
+ const scDraw=(t,x,yb,sz,sp)=>{let cx=x;scParts(t).forEach(p=>{txt(p.b,1,sz*p.sz,cx,yb);cx+=pwid(p.b,1,sz*p.sz)+sp})};
+ const head=(t,center,x0=TX,w0=TW,sz=11.5)=>{const w=scW(t,sz,.8);scDraw(t,center?x0+(w0-w)/2:x0,y+sz*.9,sz,.8);line(x0,y+sz*1.15,x0+w0,y+sz*1.15,1);y+=sz*1.15+4};
+ // wrapped runs: [{t,face}]
+ const wrap=(runs,sz,w)=>{const words=[];let cur=[];const flush=()=>{if(cur.length){words.push({seg:cur});cur=[]}};
+  runs.forEach(r=>{String(r.t).split(/( +)/).forEach(p=>{if(p==="")return;if(/^ +$/.test(p)){flush();words.push({sp:1})}else cur.push({b:penc(p),face:r.face})})});flush();
+  const lines=[];let ln=[],lw=0;
+  words.forEach(wd=>{if(wd.sp){if(ln.length)ln.push(wd);return}const ww=wd.seg.reduce((a,s)=>a+pwid(s.b,s.face,sz),0),spw=pwid([32],0,sz);
+   if(ln.length&&lw+spw+ww>w){while(ln.length&&ln[ln.length-1].sp)ln.pop();lines.push(ln);ln=[wd];lw=ww}else{lw+=(ln.length?spw:0)+ww;ln.push(wd)}});
+  if(ln.length){while(ln.length&&ln[ln.length-1].sp)ln.pop();lines.push(ln)}return lines};
+ const drawLine=(ln,sz,x,yb)=>{let cx=x;ln.forEach(wd=>{if(wd.sp){cx+=pwid([32],0,sz);return}wd.seg.forEach(s=>{txt(s.b,s.face,sz,cx,yb);cx+=pwid(s.b,s.face,sz)})})};
+ const para=(runs,sz,after)=>{const lh=sz*1.25,ls=wrap(runs,sz,TW);ls.forEach((ln,i)=>{if(y+lh>BOT)newPage();drawLine(ln,sz,TX,y+sz*.95);y+=lh});y+=after};
+ // ---- header
+ if(c.r3){const t=c.r3.camp+" \u00b7 "+c.r3.player+" \u00b7 Option #"+c.r3.opt+" of 3",b=penc(t),sz=9.5;txt(b,1,sz,TX+(TW-pwid(b,1,sz))/2,y+sz*.9);line(TX,y+sz*1.15,TX+TW,y+sz*1.15,.7);y+=sz*1.15+2}
+ y+=5;{let sz=30;const b=penc(c.name);while(sz>14&&pwid(b,1,sz)>TW)sz-=1;txt(b,1,sz,TX+(TW-pwid(b,1,sz))/2,y+sz*.82);y+=sz*1.1+6}
+ {const x1=TX+64.8,x2=TX+TW-64.8,cx=TX+TW/2;line(x1,y+1,x2,y+1,2);line(x1,y+5.2,x2,y+5.2,.8);const cy=y+3.1,d=6.4;ops+="0 g "+pn(cx)+" "+Y(cy-d)+" m "+pn(cx+d)+" "+Y(cy)+" l "+pn(cx)+" "+Y(cy+d)+" l "+pn(cx-d)+" "+Y(cy)+" l f\n";y+=12}
+ ctr(c.spn+(c.lin?" ("+c.lin+")":"")+" \u00b7 "+c.cls+(c.bg?" \u00b7 "+c.bg:""),1,12.5,y);y+=16;
+ ctr([c.sex,c.align,agetxt?"Age "+agetxt:""].filter(Boolean).join(" \u00b7 "),0,10.5,y);y+=17;
+ const bs=10*f;
+ if(c.bs){
+  const hd=t=>{room(36);y+=7;head(t)};
+  hd("Biography");String(c.bs.bio||"").split(/\n\s*\n/).forEach(p=>{p.split("\n").forEach((l,i,a)=>para([{t:l,face:0}],bs,i==a.length-1?3:0))});
+  hd("People you know");
+  if(!c.bs.people.length)para([{t:"No one you know of.",face:0}],bs,2.5);
+  c.bs.people.forEach(p=>{para([{t:p.name+" - "+p.rel+".",face:p.cls?3:1},{t:" "+p.spn+(p.lin?" ("+p.lin+")":"")+(p.init?" [born "+p.init.spn+"]":"")+", "+p.sex+", "+ageTxt(p)+". "+(p.occ||""),face:0}].concat(p.cls?[{t:" ("+p.cls+")",face:2}]:[]).concat([{t:(p.occ?".":"")+(p.align?" "+p.align+".":"")+" "+p.att+". "+p.status+".",face:0}]),bs,2.5)});
+  hd("Effects on your character sheet");
+  if(!c.bs.imp.length)para([{t:"Nothing from life events.",face:0}],bs,2.5);else c.bs.imp.forEach(l=>para([{t:l,face:0}],bs,0));
+ }
+ // ---- foot: random array and ability scores, at the bottom of the last page
+ if(y+FOOT>BOT)newPage();
+ const fy=BOT-FOOT,bx=30.24,gp=4.32,wA=3*bx+2*gp,hsz=11.5;
+ const headAt=(t,x0,w0,yt)=>{const w=scW(t,hsz,.8);scDraw(t,x0+(w0-w)/2,yt+hsz*.9,hsz,.8);line(x0,yt+hsz*1.15,x0+w0,yt+hsz*1.15,1)};
+ headAt("Random array",TX,wA,fy);
+ const y0=fy+hsz*1.15+5;
+ c.arr.forEach((v,i)=>{const col=i%3,row=(i/3)|0,x=TX+col*(bx+gp),yt=y0+row*21.3,b=penc(String(v));rr(x,yt,bx,17,4,1);txt(b,0,10.5,x+(bx-pwid(b,0,10.5))/2,yt+12.2)});
+ if(c.st){
+  const x0=TX+wA+15.84,w0=TW-wA-15.84,bw=(w0-5*5.76)/6;headAt("Ability scores",x0,w0,fy);
+  c.st.forEach((v,i)=>{const x=x0+i*(bw+5.76),yt=y0,mod=penc(fm(modOf(v))),sc=penc(String(v)),lb=penc(STA[i]);
+   rr(x,yt,bw,58,6.5,2);txt(lb,1,7,x+(bw-pwid(lb,1,7))/2,yt+10);txt(sc,1,20,x+(bw-pwid(sc,1,20))/2,yt+32.5);line(x+7,yt+38,x+bw-7,yt+38,.8);txt(mod,1,10,x+(bw-pwid(mod,1,10))/2,yt+50)})}
+ {const t=penc(APP+(bnTxt(c)?" \u00b7 scores include origin bonus ("+c.bg+"): "+bnTxt(c):"")),sz=7;txt(t,0,sz,TX+(TW-pwid(t,0,sz))/2,y0+58+9)}
+ pages.push(ops);return pages;
+}
+function pdfBuild(items,title){
+ const all=[];
+ items.forEach(it=>{let f=1,pg=pdfSheet(it.c,it.age,f);while(pg.length>1&&f>.78){f=Math.round((f-.02)*100)/100;pg=pdfSheet(it.c,it.age,f)}all.push(...pg)});
+ const objs=[],add=t=>{objs.push(t);return objs.length};
+ add("<</Type/Catalog/Pages 2 0 R>>");add("");
+ ["Times-Roman","Times-Bold","Times-Italic","Times-BoldItalic"].forEach(n=>add("<</Type/Font/Subtype/Type1/BaseFont/"+n+"/Encoding/WinAnsiEncoding>>"));
+ const kids=[];
+ all.forEach(ops=>{const cid=add("<</Length "+ops.length+">>\nstream\n"+ops+"endstream");const pid=add("<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 3 0 R/F2 4 0 R/F3 5 0 R/F4 6 0 R>>>>/Contents "+cid+" 0 R>>");kids.push(pid+" 0 R")});
+ objs[1]="<</Type/Pages/Kids["+kids.join(" ")+"]/Count "+kids.length+">>";
+ const info=add("<</Title("+pstr(penc(title||""))+")/Producer(Randomizer5e2024)>>");
+ let out="%PDF-1.4\n";const off=[];
+ objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
+ const xr=out.length;out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+(objs.length+1)+"/Root 1 0 R/Info "+info+" 0 R>>\nstartxref\n"+xr+"\n%%EOF\n";
+ const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+ return {bytes:u,pages:all.length};
+}
+
+function r3PrintAll(){
+ R3.secs.forEach((x,i)=>{ROOT=app=R3.B[i];MAIN=x.c;if(R3.B[i].querySelector("#nm"))sync(x.c)});
+ printDoc(R3.secs.map(x=>charPage(x.c,x.c.age?x.c.age+(x.c.bracket?" ("+x.c.bracket+")":""):"")).join(""),R3.stampName);
+}
+function r3Files(){ // the package for the DM: three logs and one PDF with the three sheets
+ const nm=R3.stampName;
+ const logs=R3.secs.map((x,i)=>{ROOT=app=R3.B[i];MAIN=x.c;const t=out(x.c);return{name:nm+"-"+(i+1)+"-"+r3slug(x.c.name)+".txt",blob:new Blob([t],{type:"text/plain"})}});
+ const pdf=pdfBuild(R3.secs.map(x=>({c:x.c,age:x.c.age?x.c.age+(x.c.bracket?" ("+x.c.bracket+")":""):""})),nm);
+ return logs.concat([{name:nm+".pdf",blob:new Blob([pdf.bytes],{type:"application/pdf"})}]);
+}
+async function r3Submit(){
+ R3.note="Sending to the DM...";r3Foot();
+ let ok=false;
+ try{
+  const files=r3Files(),fd=new FormData();
+  const msg="**"+R3.camp+"** \u00b7 player **"+R3.player+"**\n"+R3.secs.map((x,i)=>"#"+(i+1)+" "+x.c.name+" \u2013 "+x.c.spn+(x.c.lin?" ("+x.c.lin+")":"")+" "+x.c.cls+", "+x.c.bg).join("\n");
+  fd.append("payload_json",JSON.stringify({username:"Rule of 3",content:msg.slice(0,1900),allowed_mentions:{parse:[]}}));
+  files.forEach((f,i)=>fd.append("files["+i+"]",f.blob,f.name));
+  const r=await fetch(SUBMIT_URL+(SUBMIT_URL.includes("?")?"&":"?")+"wait=true",{method:"POST",body:fd});ok=r.ok;
+ }catch(e){ok=false}
+ R3.sent=ok;
+ R3.note=ok?"Sent to the DM. Your three characters are below; you can still use Download log, Copy log and Print PDF.":"Could not send to the DM (check the connection). Try again, or use Download log and Print PDF under each character and send them yourself.";
+ r3Foot();
 }
 
 function bindActs(c){

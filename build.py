@@ -64,7 +64,7 @@ atexit.register(_pause)
 atexit.register(_writelog)   # runs first: the log is saved before the "Press Enter" prompt
 
 APP = "Randomizer5e2024"
-VERSION = "1.5.5"
+VERSION = "1.5.7"
 IMMORTAL_SCALE = 1000   # years used to scale ages of species whose lifespan is "immortal" (display only; they never die of old age)
 
 here = pathlib.Path(__file__).resolve().parent
@@ -74,6 +74,7 @@ data = here / "data"
 DEFAULT_FILES = {
     "odds.csv": (["key", "same_species_pct", "note"], [["Friend", 60, "chance (in %) that this kind of person is the same species as the character; otherwise a different species is drawn from the species table"], ["Enemy", 50, ""], ["Important contact", 40, ""], ["Mentor", 50, ""], ["Adoption", 50, "chance that an adoptive family is the same species as the character"], ["Necromancer", 0, "chance that the necromancer who reanimated you is the same species as you (0 = never)"]]),
     "parentage.csv": (["species", "parent_a", "parent_b", "weight", "note"], [["Aasimar", "Aasimar", "Aasimar", 50, "weights are relative"], ["Aasimar", "Aasimar", "Human", 48, ""], ["Aasimar", "Human", "Human", 2, ""], ["Tiefling", "Tiefling", "Tiefling", 50, ""], ["Tiefling", "Tiefling", "Human", 48, ""], ["Tiefling", "Human", "Human", 2, ""], ["Khoravar", "Human", "Elf", 40, ""], ["Khoravar", "Khoravar", "Human", 30, ""], ["Khoravar", "Khoravar", "Elf", 30, ""], ["Kalashtar", "Kalashtar", "Kalashtar", 60, ""], ["Kalashtar", "Kalashtar", "Human", 40, ""]]),
+    "settings.csv": (["key", "value"], [["discord_webhook", ""]]),
     "class_stats.csv": (["class", "PrefStat1", "PrefStat2", "PrefStat3"], [["Barbarian", "Strength", "Constitution", "Any"], ["Bard", "Charisma", "Any", "Any"], ["Cleric", "Wisdom", "Constitution", "Any"], ["Druid", "Wisdom", "Dexterity", "Constitution"], ["Fighter", "Strength", "Dexterity", "Constitution"], ["Monk", "Dexterity", "Wisdom", "Constitution"], ["Paladin", "Strength", "Charisma", "Constitution"], ["Ranger", "Dexterity", "Constitution", "Wisdom"], ["Rogue", "Dexterity", "Constitution", "Charisma"], ["Sorcerer", "Charisma", "Constitution", "Any"], ["Warlock", "Charisma", "Any", "Any"], ["Wizard", "Intelligence", "Any", "Any"], ["Artificer", "Intelligence", "Constitution", "Dexterity"]]),
     "offspring.csv": (["parent_a", "parent_b", "child", "weight", "note"], [["Human", "Elf", "Khoravar", 100, "a couple with no row has a child of their own species (same species) or none (different species)"], ["Khoravar", "Human", "Khoravar", 50, ""], ["Khoravar", "Human", "Human", 50, ""], ["Khoravar", "Elf", "Khoravar", 50, ""], ["Khoravar", "Elf", "Elf", 50, ""], ["Aasimar", "Human", "Aasimar", 50, ""], ["Aasimar", "Human", "Human", 50, ""], ["Tiefling", "Human", "Tiefling", 50, ""], ["Tiefling", "Human", "Human", 50, ""], ["Kalashtar", "Human", "Kalashtar", 50, ""], ["Kalashtar", "Human", "Human", 50, ""]]),
 }
@@ -153,6 +154,12 @@ if (data / "class_stats.csv").exists():
                 _pri_warn.append("class_stats.csv: '%s' for %s (%s) is not a stat; treated as Any" % (_v, _c, _k))
             _l.append(_n or "Any")
         pri[_c] = _l
+settings = {}
+if (data / "settings.csv").exists():
+    for r in rows("settings.csv"):
+        _k = (r.get("key") or "").strip()
+        if _k:
+            settings[_k] = (r.get("value") or "").strip()
 bg = [[r["origin"].strip(), num(r["weight"]), r["source"].strip()] for r in rows("origins.csv")]
 bgab = {}
 _bg_warn = []
@@ -313,7 +320,7 @@ def rep(line):
 
 rep("Data check (%s)" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
 rep("Data folder: %s" % data)
-_expected = ["species.csv", "lineages.csv", "classes.csv", "origins.csv", "sex.csv", "sources.csv", "backstory.csv", "events.csv", "odds.csv", "class_stats.csv", "parentage.csv", "offspring.csv"]
+_expected = ["species.csv", "lineages.csv", "classes.csv", "origins.csv", "sex.csv", "sources.csv", "backstory.csv", "events.csv", "odds.csv", "class_stats.csv", "settings.csv", "parentage.csv", "offspring.csv"]
 for _fn in _expected:
     rep("  %-16s %s" % (_fn, ("found, %d rows" % len(rows(_fn))) if (data / _fn).exists() else "MISSING"))
 _namefiles = sorted(p.name for p in data.glob("names*.csv"))
@@ -332,6 +339,11 @@ else:
     for _o, _l in bgab.items():
         if len(_l) != 3:
             rep("WARNING: origin '%s' lists %d abilities in origins.csv (the 2024 rules give 3); its bonus uses the ones listed" % (_o, len(_l)))
+_wh = settings.get("discord_webhook", "")
+if not _wh:
+    rep("Note: settings.csv has no discord_webhook, so Rule of 3 will not send anything (the player can still download the logs and print the sheets)")
+elif not _wh.startswith(("https://discord.com/api/webhooks/", "https://discordapp.com/api/webhooks/")):
+    rep("WARNING: settings.csv discord_webhook does not look like a Discord webhook address (https://discord.com/api/webhooks/...)")
 for _w in _bg_warn:
     rep("WARNING: " + _w)
 for _w in _pri_warn:
@@ -382,7 +394,7 @@ if made:
     print("Made species (one maker, no parents, no siblings, cannot have children): %s" % ", ".join(made))
 
 payload = {"app": APP, "version": VERSION, "sources": sources, "species": species, "lin": lin,
-           "cls": cls, "bg": bg, "sex": sex, "names": names, "bt": bt, "bd": bd, "age": ages, "hyb": hyb, "odds": odds, "pri": pri, "bgab": bgab, "turn": turn, "par": par, "off": off, "npcsp": sorted(npc_only), "made": made, "report": REPORT}
+           "cls": cls, "bg": bg, "sex": sex, "names": names, "bt": bt, "bd": bd, "age": ages, "hyb": hyb, "odds": odds, "pri": pri, "settings": settings, "bgab": bgab, "turn": turn, "par": par, "off": off, "npcsp": sorted(npc_only), "made": made, "report": REPORT}
 blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 template = (here / "template.html").read_text(encoding="utf-8")
