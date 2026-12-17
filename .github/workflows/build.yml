@@ -1,5 +1,3 @@
-yaml
-35 lines
 name: Build index.html
 
 on:
