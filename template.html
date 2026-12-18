@@ -42,6 +42,9 @@ button.sm2{padding:6px 10px;margin:0 4px 0 0;font-size:.85em}
 .r3btn{display:block;width:100%;margin:14px 0 4px;padding:10px 16px;text-align:center}
 .r3btn span{display:block}.r3btn .l1{text-align:left;font-size:.72em}.r3btn .l2{font-size:1.55em;font-weight:bold;line-height:1.25}.r3btn .l3{text-align:right;font-size:.72em}
 .r3g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.r3tag{border:1px solid #7a4a80;border-radius:12px;padding:10px 14px;margin:0 0 10px;background:rgba(122,74,128,.14)}
+.r3t1{font-size:.78em;text-transform:none;opacity:.8}
+.r3go:disabled{opacity:.92;cursor:default}
 .r3tabs{display:none;gap:6px;margin:8px 0 4px}.r3tabs button{flex:1;margin:0}
 .r3s{border:1px solid var(--mut);border-radius:12px;padding:12px 14px;background:var(--card)}
 .r3s h2{margin:0 0 8px}.r3s.done{background:rgba(70,160,90,.2);border-color:#4e9a5c}
@@ -147,12 +150,22 @@ function nameOnce(c,s,sex,share){
 // One routine builds every secondary character.
 function npc(c,rel,o,lg){
  const s=o.spn||c.spn,sex=o.sex||sexFor(),p={rel,spn:s,sex,lin:o.lin!==undefined?o.lin:(s==c.spn?c.lin:linFor(s))};
- p.id=nid();const h0=o.R!=null?null:(o.h!=null?o.h:ageRoll(lg,rel).h);
+ p.id=nid();
  const NPCSP=!!(D.npcsp&&D.npcsp.includes(s));
  const tp=(D.turn&&D.turn[s])||0;
  if(tp>0&&!o.share&&o.turnable!==false){const t=rnd(100)<=tp;lg.push(rel+" turned into "+s+"? ("+tp+"% chance): "+(t?"yes":"no"));if(t)p.init=pickInit(s)}
- if(o.R!=null){p.R=o.R;p.h=toStage(p.R,s)}
- else{p.h=h0;if(p.init){const lo=Math.min(p.h,16);p.ht=lo+Math.floor(Math.random()*(p.h-lo+1));p.R=yrs({init:p.init,ht:p.ht,spn:s},p.h)}else p.R=toYr(p.h,s)}
+ // age; someone you met at an event must already have been old enough at that moment (they cannot be unborn)
+ const minR=o.minAt!=null&&o.evAgo!=null&&o.R==null?o.evAgo+toYr(o.minAt,s):null;let tries=0,tmp;
+ for(;;){
+  tmp=[];delete p.ht;
+  const h0=o.R!=null?null:(o.h!=null?o.h:ageRoll(tmp,rel).h);
+  if(o.R!=null){p.R=o.R;p.h=toStage(p.R,s)}
+  else{p.h=h0;if(p.init){const lo=Math.min(p.h,16);p.ht=lo+Math.floor(Math.random()*(p.h-lo+1));p.R=yrs({init:p.init,ht:p.ht,spn:s},p.h)}else p.R=toYr(p.h,s)}
+  if(minR==null||p.R>=minR)break;
+  if(o.h!=null||++tries>60){p.R=minR+Math.random()*toYr(4,s);p.h=toStage(p.R,s);if(p.init){delete p.init;delete p.ht}tmp=[rel+" exact age: set to "+Math.round(p.R)+" real years (had to be at least "+Math.round(minR)+" to be "+o.minAt+" or older at the event)"];break}
+ }
+ tmp.forEach(x=>lg.push(x));if(tries&&tries<=60)lg.push(rel+" age re-rolled "+tries+" time(s): they would not have been born or old enough at the event");
+ if(o.evAgo!=null)p.ago=o.evAgo;
  p.age=Math.max(1,Math.round(p.R));p.lab=lab(p.h);
  p.name=nameFor(c,p.init?p.init.spn:s,sex,o.share);USED.add(p.name);
  if(NPCSP){p.occ="";p.align=bt("alignment",lg,0,rel+" alignment").txt}
@@ -174,7 +187,8 @@ function npc(c,rel,o,lg){
  if(/^Dead/.test(st)){
   const a=ageOf(s),adult=p.h<11?0.3:a[0];let dR;
   const lo=o.bornAfter!=null?Math.max(adult,p.R-o.bornAfter):adult;
-  if(/old age/i.test(st))dR=Math.max(lo,Math.min(p.R,a[1]*(0.9+0.15*Math.random())));
+  const evA=o.agoMax!=null?Math.max(0,p.R-o.agoMax):0;
+  if(/old age/i.test(st))dR=Math.max(lo,evA,Math.min(p.R,a[1]*(0.9+0.15*Math.random())));
   else if(o.diedAgo!=null)dR=p.R-o.diedAgo;
   else{const agoMax=Math.max(0,Math.min(p.R-lo,o.agoMax!=null?o.agoMax:1e9));dR=p.R-Math.random()*agoMax}
   dR=Math.max(0.1,Math.min(p.R,dR));p.deathR=dR;p.deathAge=Math.max(0,Math.round(dR));p.lab=lab(toStage(dR,s));
@@ -218,7 +232,8 @@ function events(c,n,lg,ppl,imp,K,lone,TR){
  for(const e of ev){
   const et=e.et,age=Math.max(1,Math.round(yrs(c,e.eh))),names=[];let text=e.rs.map(x=>x.txt).join(" ");
   const sinceEv=Math.max(0,c.R-yrs(c,e.eh));
-  const mk=(rel,o)=>{const p=npc(c,rel,Object.assign({agoMax:sinceEv},o),lg);ppl.push(p);names.push(p.name+", "+rel.toLowerCase());return p};
+  const minAtFor=rel=>/^(Important contact|Former employer|Sire|Hag|Alpha|Necromancer|Lover|Ex-lover|Missing lover|Late lover)$/.test(rel)?18:rel=="Enemy"?Math.max(6,Math.round(e.eh*.5)):/^(Friend|Follower)$/.test(rel)?Math.max(5,Math.round(e.eh*.5)):null;
+  const mk=(rel,o)=>{const p=npc(c,rel,Object.assign({agoMax:sinceEv,evAgo:sinceEv,minAt:minAtFor(rel)},o),lg);ppl.push(p);names.push(p.name+", "+rel.toLowerCase());return p};
   const spx=kind=>{const o=outSp(c,kind);lg.push(kind+" species: "+(o.spn==c.spn?"same":"different ("+o.spn+")")+" ("+oddsOf(kind)+"% same)");return o};
   const r=e.rs[0],tg=r&&r.tag?r.tag.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean):[],has=k=>tg.includes(k),t=tg[0];
   const coin=why=>{const v=rnd(2)==1;lg.push(why+": "+(v?"yes":"no")+" (coin flip)");return v};
@@ -387,7 +402,7 @@ function backstory0(c,inh,K,lone){
   if(kin=="grandparent"){const sp0=side(),ks=sp0?sp0.spn:PP[rnd(2)-1];ppl.push(npc(c,"Grandparent",{spn:ks,lin:ks==bsp(c)?bln(c):linFor(ks),sex:sexFor(),R:(sp0?Rof(sp0):c.R+toYr(18+rnd(12),ks))+toYr(18+rnd(12),ks),share:true},lg))}
   if(kin=="relative"){const sx=sexFor(),sp0=side(),ks=sp0?sp0.spn:PP[rnd(2)-1],base=sp0?Rof(sp0):c.R+toYr(18+rnd(12),ks);
    ppl.push(npc(c,sx=="M"?"Uncle":sx=="F"?"Aunt":"Aunt or uncle",{spn:ks,lin:ks==bsp(c)?bln(c):linFor(ks),sex:sx,R:Math.max(c.R+toYr(18,ks),base+(rnd(11)-6)*yps(ks)),share:true},lg))}
-  if(kin=="mentor"){const mo=outSp(c,"Mentor");lg.push("Mentor species: "+(mo.spn==c.spn?"same":"different ("+mo.spn+")"));ppl.push(npc(c,"Mentor",{spn:mo.spn,lin:mo.lin,att:"Friendly"},lg))}
+  if(kin=="mentor"){const mo=outSp(c,"Mentor");lg.push("Mentor species: "+(mo.spn==c.spn?"same":"different ("+mo.spn+")"));ppl.push(npc(c,"Mentor",{spn:mo.spn,lin:mo.lin,att:"Friendly",evAgo:Math.max(0,c.R-yrs(c,Math.min(8,c.h))),minAt:18},lg))}
   if(KS){K.sibs.forEach(p=>{ppl.push(Object.assign({},p));sl.push(p)});lg.push("Siblings already exist in the entourage: "+(sl.length||"none")+" (not generated again).")}
   sibPlan.forEach(x=>{
    const w=x.sx=="M"?"brother":x.sx=="F"?"sister":"sibling";
@@ -1096,9 +1111,9 @@ function r3Start(camp,player){
  Object.assign(R3,{on:true,camp,player,secs:[{c:null},{c:null},{c:null}],busy:false,sent:false});
  document.body.classList.add("r3");MAIN=null;W=null;renderEnt();
  app=document.getElementById("app");ROOT=document;
- app.innerHTML='<div class="card"><b>'+esc(camp)+'</b><span class="sub"> &middot; '+esc(player)+'</span></div>'
+ app.innerHTML='<div class="r3tag"><div class="r3t1">Rule of 3</div><div><b>'+esc(camp)+'</b><span class="sub"> &middot; '+esc(player)+'</span></div></div><div id="r3foot"></div>'
  +'<div class="r3tabs">'+[0,1,2].map(i=>'<button class="alt" id="r3t'+i+'">#'+(i+1)+'</button>').join("")+'</div>'
- +'<div class="r3g">'+[0,1,2].map(i=>'<section class="r3s" id="r3s'+i+'"><h2>#'+(i+1)+'</h2><div id="r3b'+i+'"></div></section>').join("")+'</div><div id="r3foot"></div>';
+ +'<div class="r3g">'+[0,1,2].map(i=>'<section class="r3s" id="r3s'+i+'"><h2>#'+(i+1)+'</h2><div id="r3b'+i+'"></div></section>').join("")+'</div>';
  R3.B=[0,1,2].map(i=>document.getElementById("r3b"+i));R3.S=[0,1,2].map(i=>document.getElementById("r3s"+i));
  R3.S.forEach((sec,i)=>["pointerdown","click","focusin","input","change","keydown"].forEach(ev=>sec.addEventListener(ev,()=>{ROOT=app=R3.B[i];if(R3.secs[i].c)MAIN=R3.secs[i].c},true)));
  [0,1,2].forEach(i=>document.getElementById("r3t"+i).onclick=()=>r3Tab(i));
@@ -1107,8 +1122,8 @@ function r3Start(camp,player){
 function r3Tab(i){R3.cur=i;R3.S.forEach((s,j)=>s.classList.toggle("on",j==i));[0,1,2].forEach(j=>{const b=document.getElementById("r3t"+j);b.className=(j==i?"":"alt");b.textContent="#"+(j+1)+(R3.secs[j].c?" \u2713":"")})}
 function r3Sec(i){
  const sec=R3.S[i],B=R3.B[i],c=R3.secs[i].c;
- sec.classList.toggle("done",!!c);sec.classList.toggle("off",!!R3.busy&&R3.busyIdx!==i);
  if(R3.dev)return;
+ sec.classList.toggle("done",!!c);sec.classList.toggle("off",!!R3.busy&&R3.busyIdx!==i);
  if(!c){
   B.innerHTML='<button class="r3p">Physical dice</button><button class="r3d">Let the app roll</button>';
   B.querySelector(".r3p").onclick=()=>r3Roll(i,"p");B.querySelector(".r3d").onclick=()=>r3Roll(i,"d");
@@ -1134,15 +1149,16 @@ async function r3Roll(i,mode){
  r3Foot();
 }
 function r3Foot(){
- const f=document.getElementById("r3foot"),all=R3.secs.every(x=>x.c);
- if(R3.dev){f.innerHTML=R3.note?'<p class="sub">'+R3.note+'</p>':"";if(SUBMIT_URL&&R3.sent===false){f.insertAdjacentHTML("beforeend",'<button id="r3re" class="pdfb">Try sending again</button>');document.getElementById("r3re").onclick=r3Submit}return}
- f.innerHTML=all?'<button id="r3ok" class="pdfb r3go">Confirm and Submit</button>':"";
- if(all)document.getElementById("r3ok").onclick=r3Confirm;
+ const f=document.getElementById("r3foot");
+ if(!R3.secs.every(x=>x.c)){f.innerHTML="";return}
+ if(!R3.dev){f.innerHTML='<button id="r3ok" class="pdfb r3go">Confirm and Submit</button>';document.getElementById("r3ok").onclick=r3Confirm;return}
+ const lab=R3.res=="sent"?"Sent to the DM!":R3.res=="manual"?"Confirmed<br>Please Download Files":"Confirm and Submit";
+ f.innerHTML='<button class="pdfb r3go" disabled>'+lab+'</button>';
 }
 const r3stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())};
 async function r3Confirm(){
  if(R3.dev)return;R3.dev=true;R3.stampName=r3slug(R3.camp)+"-"+r3slug(R3.player)+"-"+r3stamp();
- document.getElementById("r3foot").innerHTML='<p class="sub">Developing the three backstories...</p>';
+ r3Foot();
  for(let i=0;i<3;i++){
   const c=R3.secs[i].c;ROOT=app=R3.B[i];MAIN=c;
   const nm=R3.B[i].querySelector("#nm");if(nm)sync(c);
@@ -1150,12 +1166,10 @@ async function r3Confirm(){
   c.bs=backstory(c);
   show(c);
   R3.B[i].querySelectorAll("#rg,#again").forEach(x=>x.remove());
-  R3.S[i].classList.add("done");
+  R3.S[i].classList.remove("done");
   await new Promise(r=>setTimeout(r,0));
  }
- R3.note=SUBMIT_URL?"Sending to the DM...":"Your three characters are ready. Use Download log, Copy log and Print PDF under each one.";
- r3Foot();document.getElementById("r3foot").insertAdjacentHTML("afterbegin",'<button id="r3pa" class="pdfb">Print all 3 sheets (PDF)</button>');document.getElementById("r3pa").onclick=r3PrintAll;
- if(SUBMIT_URL)r3Submit();
+ if(SUBMIT_URL)await r3Submit();else{R3.res="manual";r3Foot()}
 }
 
 // ---- Real PDF writer (v1.5.7): the same sheet as Print PDF, drawn with the built-in Times fonts, so it can be sent without a print dialog ----
@@ -1250,7 +1264,6 @@ function r3Files(){ // the package for the DM: three logs and one PDF with the t
  return logs.concat([{name:nm+".pdf",blob:new Blob([pdf.bytes],{type:"application/pdf"})}]);
 }
 async function r3Submit(){
- R3.note="Sending to the DM...";r3Foot();
  let ok=false;
  try{
   const files=r3Files(),fd=new FormData();
@@ -1260,7 +1273,7 @@ async function r3Submit(){
   const r=await fetch(SUBMIT_URL+(SUBMIT_URL.includes("?")?"&":"?")+"wait=true",{method:"POST",body:fd});ok=r.ok;
  }catch(e){ok=false}
  R3.sent=ok;
- R3.note=ok?"Sent to the DM. Your three characters are below; you can still use Download log, Copy log and Print PDF.":"Could not send to the DM (check the connection). Try again, or use Download log and Print PDF under each character and send them yourself.";
+ R3.res=ok?"sent":"manual";
  r3Foot();
 }
 
